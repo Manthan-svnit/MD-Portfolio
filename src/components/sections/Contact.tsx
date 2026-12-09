@@ -12,7 +12,11 @@ import { siteConfig } from "@/data/site";
  */
 export function Contact() {
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-20 py-24 md:py-32">
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="scroll-mt-20 py-14 sm:py-20 md:py-28 lg:py-32"
+    >
       <Container>
         <SectionHeading
           id="contact-heading"
@@ -21,7 +25,7 @@ export function Contact() {
           align="center"
         />
 
-        <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-14 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
           {/* Left Column: Direct Info & Socials */}
           <div className="flex flex-col gap-6 lg:col-span-5">
             <div className="flex flex-col gap-2">
@@ -58,7 +62,7 @@ export function Contact() {
                 as="div"
                 hoverGlow={false}
                 animate={false}
-                className="hud-corners p-5 sm:p-8"
+                className="hud-corners p-4 sm:p-6 md:p-8"
               >
                 <h3 id="contact-form-heading" className="sr-only">
                   Contact form

@@ -46,7 +46,7 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
       <div
         role="group"
         aria-label="Filter projects by category"
-        className="mt-10 flex flex-wrap gap-3"
+        className="mt-8 flex flex-wrap gap-2 sm:mt-10 sm:gap-3"
       >
         {FILTER_OPTIONS.map((option) => {
           const isActive = activeFilter === option;
@@ -57,7 +57,7 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
               aria-pressed={isActive}
               onClick={() => setActiveFilter(option)}
               className={cn(
-                "font-display inline-flex min-h-11 items-center rounded-full px-4 py-2 text-xs tracking-wider uppercase transition-[background-color,border-color,color,box-shadow] duration-200 sm:text-sm",
+                "font-display inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-xs tracking-wider uppercase transition-[background-color,border-color,color,box-shadow] duration-200 sm:px-4 sm:text-sm",
                 isActive
                   ? "bg-[image:var(--gradient-neon)] font-semibold text-[var(--bg)] shadow-[var(--glow-sm)]"
                   : "glass glass-hover text-[var(--text-muted)] hover:text-[var(--neon)]",
@@ -74,7 +74,12 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
       </div>
 
       {reducedMotion ? (
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8 2xl:grid-cols-3">
+        <div
+          className={cn(
+            "mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8",
+            projects.length > 4 && "2xl:grid-cols-3",
+          )}
+        >
           {filteredProjects.map((project, index) => (
             <ProjectCard
               key={project.id}
@@ -86,7 +91,12 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
           ))}
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8 2xl:grid-cols-3">
+        <div
+          className={cn(
+            "mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8",
+            projects.length > 4 && "2xl:grid-cols-3",
+          )}
+        >
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, index) => (
               <motion.div

@@ -18,9 +18,9 @@ export interface GlassCardProps {
 }
 
 const paddingClasses: Record<GlassCardPadding, string> = {
-  sm: "p-4",
-  md: "p-6",
-  lg: "p-8",
+  sm: "p-3.5 sm:p-4",
+  md: "p-4 sm:p-6",
+  lg: "p-5 sm:p-8",
 };
 
 const motionComponents = {
@@ -56,7 +56,7 @@ export const GlassCard = forwardRef<HTMLElement, GlassCardProps>(function GlassC
       className={classes}
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
     >
       {children}

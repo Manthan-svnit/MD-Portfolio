@@ -8,7 +8,11 @@ import { skillCategories } from "@/data/skills";
  */
 export function Skills() {
   return (
-    <section id="skills" aria-labelledby="skills-heading" className="scroll-mt-20 py-24 md:py-32">
+    <section
+      id="skills"
+      aria-labelledby="skills-heading"
+      className="scroll-mt-20 py-14 sm:py-20 md:py-28 lg:py-32"
+    >
       <Container>
         <SectionHeading
           id="skills-heading"
@@ -17,7 +21,7 @@ export function Skills() {
           align="center"
         />
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {skillCategories.map((category, index) => (
             <SkillCard
               key={category.category}

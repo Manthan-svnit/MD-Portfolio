@@ -267,7 +267,7 @@ export function Navbar() {
                   aria-current={ariaCurrent}
                   onClick={(e) => handleNavClick(e, link.href)}
                   className={cn(
-                    "font-display relative inline-flex min-h-11 items-center px-3 py-2 text-xs tracking-[0.12em] uppercase transition-colors duration-200 lg:px-3.5",
+                    "font-display relative inline-flex min-h-11 items-center px-2 py-2 text-[11px] tracking-[0.08em] uppercase transition-colors duration-200 lg:px-3.5 lg:text-xs lg:tracking-[0.12em]",
                     isActive
                       ? "text-[var(--neon)]"
                       : "text-[var(--text-muted)] hover:text-[var(--neon)]",
@@ -278,14 +278,14 @@ export function Navbar() {
                     reducedMotion ? (
                       <span
                         aria-hidden="true"
-                        className="neon-underline absolute right-3 bottom-1.5 left-3 !w-auto"
+                        className="neon-underline absolute right-2 bottom-1.5 left-2 !w-auto lg:right-3 lg:left-3"
                       />
                     ) : (
                       <motion.span
                         layoutId="nav-active-underline"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         aria-hidden="true"
-                        className="neon-underline absolute right-3 bottom-1.5 left-3 !w-auto"
+                        className="neon-underline absolute right-2 bottom-1.5 left-2 !w-auto lg:right-3 lg:left-3"
                       />
                     )
                   ) : null}

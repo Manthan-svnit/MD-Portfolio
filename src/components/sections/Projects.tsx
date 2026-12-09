@@ -19,7 +19,7 @@ export function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="scroll-mt-20 py-24 md:py-32"
+      className="scroll-mt-20 py-14 sm:py-20 md:py-28 lg:py-32"
     >
       <Container>
         <SectionHeading
@@ -29,7 +29,7 @@ export function Projects() {
           align="center"
         />
 
-        <div className="mt-14 flex flex-col items-start">
+        <div className="mt-10 flex flex-col items-start sm:mt-14">
           <h3 className="font-display text-glow font-bold text-[var(--text)]">Featured Projects</h3>
           <span aria-hidden="true" className="neon-underline mt-3" />
         </div>

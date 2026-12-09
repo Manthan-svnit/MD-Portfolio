@@ -35,7 +35,7 @@ export const metadata: Metadata = {
  */
 export default function ProjectsPage() {
   return (
-    <section aria-labelledby="all-projects-heading" className="py-16 md:py-24">
+    <section aria-labelledby="all-projects-heading" className="py-12 sm:py-16 md:py-24">
       <Container>
         <NeonButton
           href="/"

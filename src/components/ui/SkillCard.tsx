@@ -62,7 +62,10 @@ export function SkillCard({ category, index, className }: SkillCardProps) {
           className="hud-corners flex h-full flex-col"
         >
           {headerRow}
-          <ul aria-label={`${category.category} skills`} className="mt-5 flex flex-wrap gap-2.5">
+          <ul
+            aria-label={`${category.category} skills`}
+            className="mt-5 flex flex-wrap gap-2 sm:gap-2.5"
+          >
             {category.skills.map((skill) => (
               <TechChip key={skill} as="li" label={skill} />
             ))}
@@ -76,7 +79,7 @@ export function SkillCard({ category, index, className }: SkillCardProps) {
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.1 }}
       variants={{
         hidden: { opacity: 0, y: 16 },
         visible: {
@@ -100,7 +103,10 @@ export function SkillCard({ category, index, className }: SkillCardProps) {
         className="hud-corners flex h-full flex-col"
       >
         {headerRow}
-        <ul aria-label={`${category.category} skills`} className="mt-5 flex flex-wrap gap-2.5">
+        <ul
+          aria-label={`${category.category} skills`}
+          className="mt-5 flex flex-wrap gap-2 sm:gap-2.5"
+        >
           {category.skills.map((skill) => (
             <motion.li
               key={skill}

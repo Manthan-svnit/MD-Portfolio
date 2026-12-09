@@ -87,7 +87,7 @@ function TimelineNode({
       <div
         aria-hidden="true"
         className={cn(
-          "absolute top-6 left-5 z-10 flex -translate-x-1/2 items-center justify-center rounded-full border bg-[var(--bg)] lg:left-1/2",
+          "absolute top-6 left-3.5 z-10 flex -translate-x-1/2 items-center justify-center rounded-full border bg-[var(--bg)] sm:left-5 lg:left-1/2",
           isEducation ? "h-9 w-9" : "h-7 w-7",
           litClass,
         )}
@@ -112,7 +112,7 @@ function TimelineNode({
       viewport={{ once: true, amount: 0.4 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
       className={cn(
-        "absolute top-6 left-5 z-10 flex -translate-x-1/2 items-center justify-center rounded-full border bg-[var(--bg)] lg:left-1/2",
+        "absolute top-6 left-3.5 z-10 flex -translate-x-1/2 items-center justify-center rounded-full border bg-[var(--bg)] sm:left-5 lg:left-1/2",
         isEducation ? "h-9 w-9" : "h-7 w-7",
       )}
     >
@@ -144,7 +144,11 @@ export function Journey() {
   const sortedItems = getSortedJourneyItems();
 
   return (
-    <section id="journey" aria-labelledby="journey-heading" className="scroll-mt-20 py-24 md:py-32">
+    <section
+      id="journey"
+      aria-labelledby="journey-heading"
+      className="scroll-mt-20 py-14 sm:py-20 md:py-28 lg:py-32"
+    >
       <Container>
         <SectionHeading
           id="journey-heading"
@@ -154,21 +158,21 @@ export function Journey() {
         />
 
         {/* Chronological Timeline */}
-        <div ref={listRef} className="relative mt-14 overflow-x-clip">
+        <div ref={listRef} className="relative mt-10 overflow-x-clip sm:mt-14">
           {/* Base vertical line */}
           <div
             aria-hidden="true"
-            className="absolute top-0 bottom-0 left-5 w-[2px] -translate-x-1/2 bg-[var(--border)] lg:left-1/2"
+            className="absolute top-0 bottom-0 left-3.5 w-[2px] -translate-x-1/2 bg-[var(--border)] sm:left-5 lg:left-1/2"
           />
 
           {/* Scroll-driven bright neon progress line */}
           <motion.div
             aria-hidden="true"
             style={{ scaleY: reducedMotion ? 1 : scrollYProgress }}
-            className="absolute top-0 bottom-0 left-5 w-[2px] origin-top -translate-x-1/2 bg-[image:var(--gradient-neon)] shadow-[var(--glow-sm)] lg:left-1/2"
+            className="absolute top-0 bottom-0 left-3.5 w-[2px] origin-top -translate-x-1/2 bg-[image:var(--gradient-neon)] shadow-[var(--glow-sm)] sm:left-5 lg:left-1/2"
           />
 
-          <ol className="relative flex flex-col gap-10">
+          <ol className="relative flex flex-col gap-6 sm:gap-10">
             {sortedItems.map((item, index) => {
               const isLeft = index % 2 === 0;
               const slideX = isLg ? (isLeft ? -20 : 20) : 0;
@@ -255,7 +259,7 @@ export function Journey() {
               );
 
               return (
-                <li key={item.id} className="relative flex items-start pl-12 sm:pl-14 lg:pl-0">
+                <li key={item.id} className="relative flex items-start pl-9 sm:pl-14 lg:pl-0">
                   <TimelineNode
                     type={item.type}
                     current={item.current}
@@ -284,7 +288,7 @@ export function Journey() {
                     <motion.div
                       initial={{ opacity: 0, x: slideX, y: slideY }}
                       whileInView={{ opacity: 1, x: 0, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
+                      viewport={{ once: true, amount: 0.1 }}
                       transition={{ duration: 0.5, delay: index * 0.08, ease: "easeOut" }}
                       className={cn(
                         "w-full min-w-0 lg:w-[45%]",
@@ -301,12 +305,12 @@ export function Journey() {
         </div>
 
         {/* Achievements */}
-        <div className="mt-20 flex flex-col items-center text-center">
+        <div className="mt-14 flex flex-col items-center text-center sm:mt-20">
           <h3 className="font-display text-glow font-bold text-[var(--text)]">Achievements</h3>
           <span aria-hidden="true" className="neon-underline mt-3" />
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
           {achievements.map((achievement) => (
             <GlassCard
               key={achievement.id}

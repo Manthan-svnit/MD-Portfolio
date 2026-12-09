@@ -19,7 +19,7 @@ export function AboutVisual({ hasPhoto, initials, isDev }: AboutVisualProps) {
   const reducedMotion = useReducedMotion();
 
   const frame = (
-    <div className="relative flex max-w-full items-center justify-center overflow-x-clip p-6">
+    <div className="relative flex max-w-full items-center justify-center overflow-x-clip p-4 sm:p-6">
       {/* Orbiting ring wrapper */}
       <div
         aria-hidden="true"
@@ -39,7 +39,7 @@ export function AboutVisual({ hasPhoto, initials, isDev }: AboutVisualProps) {
       </div>
 
       {/* Photo / Monogram Frame */}
-      <div className="hud-corners relative aspect-[4/5] w-[clamp(13.5rem,56vw,21rem)] overflow-visible rounded-2xl border-[1.5px] border-[var(--border-strong)] shadow-[var(--glow-md)] lg:w-[24rem]">
+      <div className="hud-corners relative aspect-[4/5] w-[clamp(12rem,56vw,21rem)] overflow-visible rounded-2xl border-[1.5px] border-[var(--border-strong)] shadow-[var(--glow-md)] lg:w-[24rem]">
         {/* Reduced-motion fixed corner ring */}
         {reducedMotion ? (
           <span
@@ -92,7 +92,7 @@ export function AboutVisual({ hasPhoto, initials, isDev }: AboutVisualProps) {
     <motion.div
       initial={{ opacity: 0, scale: 0.96 }}
       whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
     >
       {frame}

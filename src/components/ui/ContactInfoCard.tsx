@@ -33,9 +33,9 @@ export function ContactInfoCard({ kind, label, value }: ContactInfoCardProps) {
   const isEmail = kind === "email";
 
   return (
-    <div className="glass glass-hover hud-corners flex min-h-16 items-center justify-between gap-3 p-4">
-      <div className="flex min-w-0 items-center gap-3.5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--neon-soft)] text-[var(--neon)] shadow-[var(--glow-sm)]">
+    <div className="glass glass-hover hud-corners flex min-h-16 items-center justify-between gap-2.5 p-3 sm:gap-3 sm:p-4">
+      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--neon-soft)] text-[var(--neon)] shadow-[var(--glow-sm)] sm:h-11 sm:w-11">
           {isEmail ? (
             <Mail className="h-5 w-5" aria-hidden="true" />
           ) : (
@@ -48,7 +48,7 @@ export function ContactInfoCard({ kind, label, value }: ContactInfoCardProps) {
           <a
             href={href}
             className={cn(
-              "mt-0.5 inline-flex min-h-11 items-center text-sm font-medium text-[var(--text)] transition-colors hover:text-[var(--neon)] sm:text-base",
+              "mt-0.5 inline-flex min-h-11 items-center text-[13px] font-medium text-[var(--text)] transition-colors hover:text-[var(--neon)] sm:text-base",
               isEmail ? "break-all" : "break-words",
             )}
           >

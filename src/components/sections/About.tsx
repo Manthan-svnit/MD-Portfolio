@@ -65,12 +65,12 @@ export function About() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="scroll-mt-20 overflow-x-clip py-24 md:py-32"
+      className="scroll-mt-20 overflow-x-clip py-14 sm:py-20 md:py-28 lg:py-32"
     >
       <Container>
         <SectionHeading id="about-heading" title="About Me" align="center" />
 
-        <div className="mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="mt-10 grid grid-cols-1 items-center gap-8 sm:mt-14 sm:gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="flex justify-center lg:col-span-5">
             <AboutVisual
               hasPhoto={hasPhoto}

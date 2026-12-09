@@ -66,12 +66,13 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
   );
 
   const buttonsRow = (
-    <div className="flex flex-wrap items-center gap-4 pt-1">
+    <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
       <NeonButton
         variant="primary"
         size="md"
         icon={<Mail className="h-4 w-4" />}
         onClick={() => scrollToSection("contact")}
+        className="w-full sm:w-auto"
       >
         Get In Touch
       </NeonButton>
@@ -80,6 +81,7 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
         size="md"
         iconRight={<ArrowRight className="h-4 w-4" />}
         onClick={() => scrollToSection("projects")}
+        className="w-full sm:w-auto"
       >
         View Projects
       </NeonButton>
@@ -101,7 +103,7 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
       >
         {bioBlock}
@@ -110,7 +112,7 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
       >
         {factsGrid}
@@ -119,7 +121,7 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }}
       >
         {buttonsRow}

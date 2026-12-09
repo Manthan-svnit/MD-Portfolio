@@ -83,7 +83,7 @@ export function Hero() {
               !reducedMotion && ready && "animate-[hero-glow-pulse_4s_ease-in-out_infinite]",
             )}
             style={{
-              fontSize: "clamp(2rem, min(8.5vw, 10.5dvh), 5.25rem)",
+              fontSize: "clamp(1.85rem, min(8.2vw, 10dvh), 5.25rem)",
               lineHeight: 1.08,
             }}
           >
