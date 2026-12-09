@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+set -eu
+
+echo "Running pre-commit secret scan..."
+if ! npm run check:secrets; then
+  echo "Commit blocked: secret scan failed. Remove any secrets or unignored .env files before committing." >&2
+  exit 1
+fi
+
+echo "Running pre-commit typecheck..."
+if ! npm run typecheck; then
+  echo "Commit blocked: TypeScript typecheck failed. Fix type errors before committing." >&2
+  exit 1
+fi

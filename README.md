@@ -87,3 +87,20 @@ Configure these in `.env.local` (development) or your hosting environment:
 - `npm run format` — Format files with Prettier.
 - `npm run typecheck` — Run `tsc --noEmit` with strict TypeScript checking.
 - `npm run check:secrets` — Scan tracked/untracked workspace files and `.gitignore` for accidental secrets or unignored `.env*` files.
+- `npm run check:env` — Verify required environment variable names from `process.env` and warn on misconfigurations without printing values.
+
+## Deploy
+
+See the click-by-click deployment checklist in [docs/DEPLOY.md](docs/DEPLOY.md) covering GitHub setup, Vercel environment variables, Cloudflare Turnstile, Resend, custom domains, and rollbacks.
+
+- **Enable pre-commit checks on a fresh clone** _(zero extra packages required)_:
+
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+
+- **Rehearse production environment variables locally:**
+
+  ```bash
+  npm run check:env
+  ```
