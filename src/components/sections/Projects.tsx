@@ -1,13 +1,14 @@
 import { ArrowRight } from "lucide-react";
+import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
 import { Container } from "@/components/ui/Container";
 import { NeonButton } from "@/components/ui/NeonButton";
-import { ProjectCard } from "@/components/ui/ProjectCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { projects } from "@/data/projects";
+import { getProjectImages } from "@/lib/projectMedia";
 
 /**
  * Home Projects section (Server Component) rendering the featured projects
- * in a 2x2 grid with a data-driven link to the `/projects` archive.
+ * as alternating device-framed showcase rows with a data-driven link to `/projects`.
  */
 export function Projects() {
   const featuredProjects = projects.filter((project) => project.featured);
@@ -19,9 +20,13 @@ export function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="scroll-mt-20 py-14 sm:py-20 md:py-28 lg:py-32"
+      className="scroll-mt-20 overflow-x-clip py-14 sm:py-20 md:py-28 lg:py-32"
     >
       <Container>
+        <p className="font-mono-tech mb-2 text-center text-xs tracking-[0.25em] text-[var(--neon)] uppercase">
+          {"// SELECTED WORK"}
+        </p>
+
         <SectionHeading
           id="projects-heading"
           title="Projects"
@@ -29,18 +34,18 @@ export function Projects() {
           align="center"
         />
 
-        <div className="mt-10 flex flex-col items-start sm:mt-14">
-          <h3 className="font-display text-glow font-bold text-[var(--text)]">Featured Projects</h3>
-          <span aria-hidden="true" className="neon-underline mt-3" />
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+        <div className="mt-14 flex flex-col gap-16 lg:mt-20 lg:gap-24">
           {featuredProjects.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} priority={index < 2} />
+            <ProjectShowcase
+              key={project.id}
+              project={project}
+              images={getProjectImages(project)}
+              index={index}
+            />
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col items-center gap-3 text-center">
+        <div className="mt-16 flex flex-col items-center gap-3 text-center lg:mt-20">
           <NeonButton
             href="/projects"
             variant="outline"

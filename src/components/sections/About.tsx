@@ -1,24 +1,18 @@
-import fs from "node:fs";
-import path from "node:path";
 import { AboutContent, type QuickFact } from "@/components/ui/AboutContent";
 import { AboutVisual } from "@/components/ui/AboutVisual";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { achievements, journeyItems } from "@/data/experience";
+import { hasProfilePhoto } from "@/data/mediaManifest.generated";
 import { projects } from "@/data/projects";
 import { siteConfig } from "@/data/site";
 
 /**
- * About section (Server Component) checking for `public/images/profile.webp`
- * at build/request time and computing quick facts from the single-source data files.
+ * About section (Server Component) reading `hasProfilePhoto` from the build-time
+ * media manifest and computing quick facts from the single-source data files.
  */
 export function About() {
-  let hasPhoto = false;
-  try {
-    hasPhoto = fs.existsSync(path.join(process.cwd(), "public/images/profile.webp"));
-  } catch {
-    hasPhoto = false;
-  }
+  const hasPhoto = hasProfilePhoto;
 
   const educationItem = journeyItems.find((item) => item.type === "education");
   const problemStat = achievements.find((item) => item.id === "problem-solving")?.stat;

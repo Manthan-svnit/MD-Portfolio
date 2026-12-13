@@ -7,6 +7,7 @@ export const projects: Project[] = [
     title: "ChatPDF – AI-Powered Document Assistant",
     category: "AI",
     icon: "file-text",
+    device: "laptop",
     badge: "3rd Prize · PowerMind Hackathon",
     description:
       "Production-ready RAG app with a split-view PDF viewer, clickable source citations, and sub-second context generation powered by Groq (LLaMA 3.3 70B).",
@@ -17,7 +18,7 @@ export const projects: Project[] = [
     ],
     tech: ["FastAPI", "Next.js", "LlamaIndex", "FAISS", "MongoDB", "Groq"],
     githubUrl: "https://github.com/Powermind-Hackathon/ps2_choki-choki",
-    liveUrl: null,
+    liveUrl: "https://ir-sem-5.vercel.app/login?from=%2F",
     featured: true,
   },
   {
@@ -26,6 +27,7 @@ export const projects: Project[] = [
     title: "Nova – Expense & Budget Tracker",
     category: "Mobile",
     icon: "smartphone",
+    device: "phone",
     description:
       "Cross-platform expense and budget tracker that auto-categorizes bank transactions via a background SMS parser, reducing manual entry by 90%.",
     highlights: [
@@ -35,8 +37,9 @@ export const projects: Project[] = [
       "Firestore real-time sync and Firebase Auth with Google Sign-In.",
     ],
     tech: ["Flutter", "Dart", "Firebase", "Google Sign-In"],
+    metric: { value: "90%", label: "less manual transaction entry" },
     githubUrl: "https://github.com/Nisargvghl27/Nova",
-    liveUrl: null,
+    liveUrl: null, // add the deployed URL here when the project is live, e.g. "https://your-project.vercel.app"
     featured: true,
   },
   {
@@ -45,6 +48,7 @@ export const projects: Project[] = [
     title: "Basho by Shivangi – E-commerce Pottery Platform",
     category: "Web",
     icon: "shopping-bag",
+    device: "laptop",
     description:
       "D2C pottery e-commerce platform featuring product catalog, Razorpay checkout, transactional emails, and an analytics admin panel with 91% Lighthouse performance.",
     highlights: [
@@ -54,8 +58,9 @@ export const projects: Project[] = [
       "91% Lighthouse performance score.",
     ],
     tech: ["Next.js", "Firebase", "Razorpay", "Tailwind CSS", "Framer Motion"],
+    metric: { value: "91", label: "Lighthouse performance score" },
     githubUrl: "https://github.com/nisargvghl27/Basho-By-Shivangi",
-    liveUrl: null,
+    liveUrl: "https://basho-by-shivangi-theta.vercel.app/", // add the deployed URL here when the project is live, e.g. "https://your-project.vercel.app"
     featured: true,
   },
   {
@@ -64,6 +69,7 @@ export const projects: Project[] = [
     title: "Testimonial Studio – AI Video Platform",
     category: "AI",
     icon: "video",
+    device: "laptop",
     description:
       "AI-hosted video testimonial studio combining Gemini dynamic questions, Deepgram live transcription, and a Groq + FFmpeg pipeline to generate social-media reels.",
     highlights: [
@@ -73,7 +79,7 @@ export const projects: Project[] = [
     ],
     tech: ["Next.js", "Gemini API", "Deepgram", "FFmpeg", "Cloudinary", "Groq"],
     githubUrl: "https://github.com/TechUp-Labs/htt_Hackstreet_Boys",
-    liveUrl: null,
+    liveUrl: null, // add the deployed URL here when the project is live, e.g. "https://your-project.vercel.app"
     featured: true,
   },
 ];

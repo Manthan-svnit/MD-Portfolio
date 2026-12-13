@@ -1,27 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import {
-  Brain,
-  ChevronDown,
-  ExternalLink,
-  FileText,
-  ShoppingBag,
-  Smartphone,
-  Trophy,
-  Video,
-} from "lucide-react";
+import { ExternalLink, Trophy } from "lucide-react";
+import { PreviewPlaceholder } from "@/components/projects/PreviewPlaceholder";
+import { ProjectStatusPill } from "@/components/projects/ProjectStatusPill";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { GithubIcon } from "@/components/ui/icons";
 import { NeonButton } from "@/components/ui/NeonButton";
 import { TechChip } from "@/components/ui/TechChip";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { getUsableRepoUrl, getUsableUrl } from "@/lib/url";
-import type { Project, ProjectIconKey } from "@/types";
+import { getProjectLinks, getProjectStatus } from "@/lib/projectStatus";
+import { cn } from "@/lib/utils";
+import type { Project, ProjectImage } from "@/types";
 
 const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
-const MAX_TILT_DEG = 4;
+const MAX_TILT_DEG = 3;
 
 function subscribeFinePointer(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
@@ -39,34 +34,23 @@ function getFinePointerServerSnapshot(): boolean {
   return false;
 }
 
-function renderProjectIcon(icon: ProjectIconKey) {
-  switch (icon) {
-    case "file-text":
-      return <FileText className="h-5 w-5" aria-hidden="true" />;
-    case "smartphone":
-      return <Smartphone className="h-5 w-5" aria-hidden="true" />;
-    case "shopping-bag":
-      return <ShoppingBag className="h-5 w-5" aria-hidden="true" />;
-    case "video":
-      return <Video className="h-5 w-5" aria-hidden="true" />;
-    case "brain":
-      return <Brain className="h-5 w-5" aria-hidden="true" />;
-  }
-}
-
 export interface ProjectCardProps {
   project: Project;
+  images?: ProjectImage[];
   index: number;
-  priority?: boolean;
   headingLevel?: "h2" | "h3";
 }
 
 /**
- * Interactive glassmorphic project card with cursor-following spotlight, subtle 3D tilt
- * (fine-pointer desktop only, disabled under reduced motion), accessible title split,
- * native details highlights toggle, and safe external links.
+ * Compact archive project card for `/projects` with a 16:10 cover thumbnail (or blueprint
+ * placeholder), status & category pills, 2-line summary, tech chips, and safe external links.
  */
-export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  images = [],
+  index,
+  headingLevel = "h3",
+}: ProjectCardProps) {
   const TitleHeading = headingLevel;
   const reducedMotion = useReducedMotion();
   const isFinePointer = useSyncExternalStore(
@@ -77,6 +61,13 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
   const interactiveHover = isFinePointer && !reducedMotion;
 
   const cardRef = useRef<HTMLElement | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const handleThumbRef = useCallback((node: HTMLImageElement | null) => {
+    if (node && node.complete && node.naturalWidth === 0) {
+      setImgFailed(true);
+    }
+  }, []);
 
   useEffect(() => {
     const el = cardRef.current;
@@ -140,8 +131,10 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
   const hasDashSplit = project.title.includes(" – ");
   const [shortTitle, subtitle] = hasDashSplit ? project.title.split(" – ", 2) : [project.title, ""];
 
-  const liveUrl = getUsableUrl(project.liveUrl);
-  const githubUrl = getUsableRepoUrl(project.githubUrl);
+  const coverImage = images[0];
+  const showCover = Boolean(coverImage) && !imgFailed;
+  const status = getProjectStatus(project);
+  const { live: liveUrl, source: githubUrl } = getProjectLinks(project);
 
   const cardInner = (
     <GlassCard
@@ -163,11 +156,31 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
       ) : null}
 
       <div className="relative z-10 flex h-full flex-col">
-        {/* Top Row: Icon tile + Category pill */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--neon-soft)] text-[var(--neon)] shadow-[var(--glow-sm)]">
-            {renderProjectIcon(project.icon)}
-          </div>
+        {/* 16:10 Cover Thumbnail or Blueprint Placeholder */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] shadow-[var(--glow-sm)]">
+          {showCover && coverImage ? (
+            <Image
+              ref={handleThumbRef}
+              src={coverImage.src}
+              alt={coverImage.alt}
+              fill
+              sizes="(min-width: 1536px) 30vw, (min-width: 768px) 45vw, 92vw"
+              quality={75}
+              loading="lazy"
+              onError={() => setImgFailed(true)}
+              className={cn(
+                "object-cover transition-transform duration-300 group-hover:scale-[1.02]",
+                project.device === "phone" ? "object-center" : "object-top",
+              )}
+            />
+          ) : (
+            <PreviewPlaceholder title={project.title} icon={project.icon} compact />
+          )}
+        </div>
+
+        {/* Status + Category Pills */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <ProjectStatusPill status={status} />
 
           <span className="neon-border-glow inline-flex items-center rounded-full bg-[var(--neon-soft)] px-3 py-1 text-xs font-semibold tracking-wider text-[var(--neon)] uppercase">
             <span className="sr-only">Category: </span>
@@ -179,7 +192,7 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
         {hasDashSplit ? (
           <>
             <TitleHeading
-              className="font-display mt-4 font-semibold text-balance break-words text-[var(--text)]"
+              className="font-display mt-3.5 font-semibold text-balance break-words text-[var(--text)]"
               style={{ fontSize: "clamp(1.05rem, 1vw + 0.9rem, 1.35rem)" }}
             >
               <span className="sr-only">{project.title}</span>
@@ -191,7 +204,7 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
           </>
         ) : (
           <TitleHeading
-            className="font-display mt-4 font-semibold text-balance break-words text-[var(--text)]"
+            className="font-display mt-3.5 font-semibold text-balance break-words text-[var(--text)]"
             style={{ fontSize: "clamp(1.05rem, 1vw + 0.9rem, 1.35rem)" }}
           >
             {project.title}
@@ -200,7 +213,7 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
 
         {/* Optional Award Badge */}
         {project.badge ? (
-          <div className="mt-3">
+          <div className="mt-2.5">
             <span
               aria-label={`Award: ${project.badge}`}
               className="neon-border-glow font-display inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full bg-[var(--neon-soft)] px-3 py-1 text-xs font-semibold text-[var(--neon)]"
@@ -211,8 +224,8 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
           </div>
         ) : null}
 
-        {/* Description */}
-        <p className="mt-3 text-sm leading-relaxed text-[var(--text)] sm:text-base">
+        {/* 2-line Description */}
+        <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[var(--text)]/90">
           {project.description}
         </p>
 
@@ -228,32 +241,8 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
           ))}
         </ul>
 
-        {/* Native Details Highlights Toggle */}
-        {project.highlights.length > 0 ? (
-          <details className="group/details mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-strong)]/60">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:text-[var(--neon)] [&::-webkit-details-marker]:hidden">
-              <span>Key highlights</span>
-              <ChevronDown
-                className="h-4 w-4 shrink-0 text-[var(--neon)] transition-transform duration-200 group-open/details:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
-            <ul className="flex flex-col gap-2 border-t border-[var(--border)] px-4 py-3 text-sm text-[var(--text-muted)]">
-              {project.highlights.map((bullet) => (
-                <li key={bullet} className="flex items-start gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--neon)] shadow-[var(--glow-sm)]"
-                  />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-
         {/* Footer Links Row */}
-        <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
+        <div className="mt-auto flex flex-wrap items-center gap-3 pt-5 max-[399px]:flex-col max-[399px]:items-stretch">
           {liveUrl ? (
             <NeonButton
               href={liveUrl}
@@ -261,9 +250,10 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
               variant="primary"
               size="sm"
               icon={<ExternalLink className="h-4 w-4" />}
-              aria-label={`View ${shortTitle} live site (opens in a new tab)`}
+              aria-label={`View ${shortTitle} live demo (opens in a new tab)`}
+              className="max-[399px]:w-full"
             >
-              Live
+              Live Demo
             </NeonButton>
           ) : null}
 
@@ -275,8 +265,9 @@ export function ProjectCard({ project, index, headingLevel = "h3" }: ProjectCard
               size="sm"
               icon={<GithubIcon size={16} />}
               aria-label={`View ${shortTitle} source code on GitHub (opens in a new tab)`}
+              className="max-[399px]:w-full"
             >
-              GitHub
+              Source Code
             </NeonButton>
           ) : null}
 

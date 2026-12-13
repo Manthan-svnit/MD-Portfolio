@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "gen:media": "node scripts/generate-media-manifest.mjs",
+    "predev": "npm run gen:media",
     "dev": "next dev",
+    "prebuild": "npm run gen:media",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

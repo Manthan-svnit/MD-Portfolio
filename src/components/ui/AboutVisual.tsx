@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -13,10 +14,28 @@ export interface AboutVisualProps {
 
 /**
  * 4:5 portrait frame with glowing neon border, HUD corners, bottom vignette,
- * monogram fallback when no photo exists, and a smooth orbiting ring (static under reduced motion).
+ * monogram fallback when no photo exists or fails to load, and a smooth orbiting ring (static under reduced motion).
  */
 export function AboutVisual({ hasPhoto, initials, isDev }: AboutVisualProps) {
   const reducedMotion = useReducedMotion();
+  const [imgFailed, setImgFailed] = useState(false);
+  const imgElRef = useRef<HTMLImageElement | null>(null);
+
+  const handleImgRef = useCallback((node: HTMLImageElement | null) => {
+    imgElRef.current = node;
+    if (node && node.complete && node.naturalWidth === 0) {
+      setImgFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const node = imgElRef.current;
+    if (node && node.complete && node.naturalWidth === 0) {
+      setImgFailed(true);
+    }
+  }, []);
+
+  const showPhoto = hasPhoto && !imgFailed;
 
   const frame = (
     <div className="relative flex max-w-full items-center justify-center overflow-x-clip p-4 sm:p-6">
@@ -49,24 +68,28 @@ export function AboutVisual({ hasPhoto, initials, isDev }: AboutVisualProps) {
         ) : null}
 
         <div className="relative h-full w-full overflow-hidden rounded-[inherit]">
-          {hasPhoto ? (
+          {showPhoto ? (
             <Image
+              ref={handleImgRef}
               src="/images/profile.webp"
               alt="Portrait of Manthan Dhangar"
               fill
-              sizes="(min-width: 1024px) 24rem, 60vw"
+              sizes="(min-width: 1024px) 24rem, (min-width: 600px) 21rem, 56vw"
               quality={80}
+              onError={() => setImgFailed(true)}
               className="object-cover object-top"
             />
           ) : (
             <div className="glass flex h-full w-full flex-col items-center justify-center rounded-none border-0 px-4 text-center">
               <span
+                aria-hidden="true"
                 className="font-display text-glow font-bold tracking-[0.18em] text-[var(--neon)] select-none"
                 style={{ fontSize: "clamp(3rem, 10vw, 4.5rem)", lineHeight: 1.05 }}
               >
                 {initials}
               </span>
-              {isDev ? (
+              <span className="sr-only">Portrait of Manthan Dhangar</span>
+              {!hasPhoto && isDev ? (
                 <p className="mt-3 max-w-[14rem] text-xs text-[var(--text-muted)]">
                   Add your photo at public/images/profile.webp
                 </p>

@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
-import type { Project, ProjectCategory } from "@/types";
+import type { Project, ProjectCategory, ProjectImage } from "@/types";
 
 type FilterOption = "All" | ProjectCategory;
 
@@ -13,13 +13,14 @@ const FILTER_OPTIONS: readonly FilterOption[] = ["All", "AI", "Web", "Mobile"];
 
 export interface ProjectsExplorerProps {
   projects: Project[];
+  imagesBySlug?: Record<string, ProjectImage[]>;
 }
 
 /**
  * Interactive filterable project grid for `/projects` with accessible filter chips,
  * polite live-region announcements, and reduced-motion-safe layout reflow.
  */
-export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
+export function ProjectsExplorer({ projects, imagesBySlug = {} }: ProjectsExplorerProps) {
   const reducedMotion = useReducedMotion();
   const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
 
@@ -84,8 +85,8 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
             <ProjectCard
               key={project.id}
               project={project}
+              images={imagesBySlug[project.slug] ?? []}
               index={index}
-              priority={index < 2}
               headingLevel="h2"
             />
           ))}
@@ -110,8 +111,8 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
               >
                 <ProjectCard
                   project={project}
+                  images={imagesBySlug[project.slug] ?? []}
                   index={index}
-                  priority={index < 2}
                   headingLevel="h2"
                 />
               </motion.div>

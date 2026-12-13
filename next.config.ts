@@ -33,6 +33,8 @@ const baseConfig: NextConfig = {
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
   images: {
+    deviceSizes: [640, 828, 1080, 1280, 1600],
+    imageSizes: [128, 256, 384, 512],
     qualities: [75, 80],
     dangerouslyAllowSVG: false,
     contentDispositionType: "attachment",

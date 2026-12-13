@@ -5,6 +5,8 @@ import { Container } from "@/components/ui/Container";
 import { NeonButton } from "@/components/ui/NeonButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { projects } from "@/data/projects";
+import { getProjectImages } from "@/lib/projectMedia";
+import type { ProjectImage } from "@/types";
 
 const projectsDescription =
   "Explore AI RAG assistants, full-stack web platforms, and Flutter mobile apps engineered by Manthan Dhangar: ChatPDF, Nova, Basho by Shivangi, Testimonial Studio.";
@@ -34,8 +36,16 @@ export const metadata: Metadata = {
  * Full projects archive page (Server Component).
  */
 export default function ProjectsPage() {
+  const imagesBySlug: Record<string, ProjectImage[]> = {};
+  for (const project of projects) {
+    imagesBySlug[project.slug] = getProjectImages(project);
+  }
+
   return (
-    <section aria-labelledby="all-projects-heading" className="py-12 sm:py-16 md:py-24">
+    <section
+      aria-labelledby="all-projects-heading"
+      className="overflow-x-clip py-12 sm:py-16 md:py-24"
+    >
       <Container>
         <NeonButton
           href="/"
@@ -55,7 +65,7 @@ export default function ProjectsPage() {
           subtitle="AI document assistants, full-stack web platforms, and mobile engineering projects."
         />
 
-        <ProjectsExplorer projects={projects} />
+        <ProjectsExplorer projects={projects} imagesBySlug={imagesBySlug} />
       </Container>
     </section>
   );

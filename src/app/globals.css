@@ -627,3 +627,101 @@
     word-break: break-all;
   }
 }
+
+/* Task 2: Projects Showcase, Device Frames & Lightbox */
+html.lightbox-open {
+  overflow: hidden;
+  padding-inline-end: var(--scrollbar-comp, 0px);
+}
+
+.font-mono-tech {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+}
+
+.project-index-num {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--neon) 45%, transparent);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--neon) 16%, transparent);
+}
+
+.device-frame-tilt {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 220ms ease-out,
+    box-shadow 250ms ease,
+    border-color 250ms ease;
+}
+
+.device-frame-shell:hover .device-frame-bezel,
+.device-frame-shell:focus-within .device-frame-bezel {
+  border-color: var(--neon);
+  box-shadow: var(--glow-lg);
+}
+
+.lightbox-dialog {
+  max-width: min(94vw, 76rem);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  background: var(--surface-strong);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glow-lg);
+}
+
+.lightbox-dialog::backdrop {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes live-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.25);
+  }
+}
+
+@media (forced-colors: active) {
+  .project-index-num {
+    color: CanvasText !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+  }
+
+  .device-frame-tilt {
+    transform: none !important;
+  }
+
+  .device-frame-shell,
+  .device-frame-bezel,
+  .device-frame-base,
+  .lightbox-dialog,
+  .neon-border-glow {
+    background: Canvas !important;
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+  }
+
+  .carousel-dot-btn {
+    border: 0 !important;
+  }
+
+  .carousel-dot-pill {
+    forced-color-adjust: none;
+    background-color: ButtonText !important;
+  }
+
+  .carousel-dot-pill[data-active="true"] {
+    background-color: Highlight !important;
+  }
+}

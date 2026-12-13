@@ -27,16 +27,28 @@ export type ProjectCategory = "AI" | "Web" | "Mobile";
 
 export type ProjectIconKey = "file-text" | "smartphone" | "shopping-bag" | "video" | "brain";
 
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
   title: string;
   category: ProjectCategory;
   icon: ProjectIconKey;
+  device: "laptop" | "phone";
   badge?: string;
   description: string;
   highlights: string[];
   tech: string[];
+  imageAlts?: string[];
+  metric?: {
+    value: string;
+    label: string;
+  };
   githubUrl: string | null;
   liveUrl: string | null;
   featured: boolean;
