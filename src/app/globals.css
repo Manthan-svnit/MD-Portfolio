@@ -1038,3 +1038,231 @@ html.lightbox-open {
     color: Highlight !important;
   }
 }
+
+/* Interactive HUD Skills Matrix */
+.skills-matrix {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--neon) 22%, transparent),
+    0 20px 50px color-mix(in srgb, var(--bg) 75%, transparent);
+}
+
+.skills-matrix-ambient {
+  background: radial-gradient(
+    ellipse 70% 45% at 50% 0%,
+    color-mix(in srgb, var(--neon) 10%, transparent),
+    transparent 70%
+  );
+}
+
+.skills-matrix-spotlight {
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--skills-mx, 50%) var(--skills-my, 50%),
+    color-mix(in srgb, var(--neon) 12%, transparent),
+    transparent 72%
+  );
+  transition: opacity 250ms ease;
+}
+
+.skills-live-dot {
+  animation: live-dot-pulse 2.2s ease-in-out infinite;
+}
+
+.skill-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.05rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+.skill-tile-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--neon-soft) 75%, transparent);
+  color: color-mix(in srgb, var(--neon) 82%, var(--text));
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms ease,
+    background-color 220ms ease,
+    filter 220ms ease;
+}
+
+.skill-tile-sheen {
+  position: absolute;
+  inset: -40% auto -40% -70%;
+  width: 55%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-60%) skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--neon) 20%, transparent),
+    color-mix(in srgb, var(--text) 14%, transparent),
+    transparent
+  );
+}
+
+.skill-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon));
+  background-position:
+    top 0 left 0,
+    top 0 left 0,
+    top 0 right 0,
+    top 0 right 0,
+    bottom 0 left 0,
+    bottom 0 left 0,
+    bottom 0 right 0,
+    bottom 0 right 0;
+  background-size:
+    7px 1.5px,
+    1.5px 7px,
+    7px 1.5px,
+    1.5px 7px,
+    7px 1.5px,
+    1.5px 7px,
+    7px 1.5px,
+    1.5px 7px;
+  transition: opacity 220ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skills-matrix[data-spotlight="active"] .skills-matrix-spotlight {
+    opacity: 1;
+  }
+
+  .skill-tile:hover {
+    transform: translateY(-3px) scale(1.03);
+    border-color: var(--neon);
+    background: color-mix(in srgb, var(--neon) 11%, var(--surface-strong));
+    box-shadow:
+      0 8px 22px color-mix(in srgb, var(--neon) 18%, transparent),
+      var(--glow-sm);
+  }
+
+  .skill-tile:hover .skill-tile-icon {
+    transform: scale(1.12);
+    background: color-mix(in srgb, var(--neon) 20%, transparent);
+    color: var(--neon);
+    filter: drop-shadow(0 0 7px var(--neon-glow));
+  }
+
+  .skill-tile:hover .skill-tile-sheen {
+    opacity: 1;
+    animation: skill-sheen-sweep 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .skill-tile:hover::after {
+    opacity: 1;
+  }
+}
+
+@keyframes skill-sheen-sweep {
+  from {
+    transform: translateX(-40%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(360%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-live-dot,
+  .skill-tile-sheen {
+    animation: none !important;
+  }
+
+  .skills-matrix-spotlight,
+  .skill-tile-sheen {
+    display: none !important;
+  }
+
+  .skill-tile,
+  .skill-tile-icon {
+    transition-duration: 0.01ms !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .skill-tile:hover,
+    .skill-tile:hover .skill-tile-icon {
+      transform: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .skills-matrix-ambient,
+  .skills-matrix-spotlight,
+  .skill-tile-sheen,
+  .skill-tile::after {
+    display: none !important;
+  }
+
+  .skills-matrix,
+  .skill-tile {
+    background: Canvas !important;
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .skill-tab {
+    background: ButtonFace !important;
+    border-color: ButtonText !important;
+    color: ButtonText !important;
+    box-shadow: none !important;
+  }
+
+  .skill-tab[data-active="true"] {
+    border-color: Highlight !important;
+    color: Highlight !important;
+  }
+
+  .skill-tile-icon {
+    background: transparent !important;
+    color: CanvasText !important;
+    filter: none !important;
+  }
+
+  .skills-live-dot {
+    background-color: Highlight !important;
+    box-shadow: none !important;
+  }
+}

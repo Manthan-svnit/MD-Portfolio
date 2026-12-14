@@ -1,19 +1,23 @@
+import { SkillsShowcase } from "@/components/skills/SkillsShowcase";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { SkillCard } from "@/components/ui/SkillCard";
 import { skillCategories } from "@/data/skills";
 
 /**
- * Skills section (Server Component) displaying the three resume skill categories.
+ * Skills section (Server Component) displaying an interactive HUD tech arsenal matrix.
  */
 export function Skills() {
   return (
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="scroll-mt-20 py-14 sm:py-20 md:py-28 lg:py-32"
+      className="scroll-mt-20 overflow-x-clip py-14 sm:py-20 md:py-28 lg:py-32"
     >
       <Container>
+        <p className="font-mono-tech mb-2 text-center text-xs tracking-[0.25em] text-[var(--neon)] uppercase">
+          {"// TECH ARSENAL"}
+        </p>
+
         <SectionHeading
           id="skills-heading"
           title="Skills"
@@ -21,15 +25,8 @@ export function Skills() {
           align="center"
         />
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {skillCategories.map((category, index) => (
-            <SkillCard
-              key={category.category}
-              category={category}
-              index={index}
-              className={index === 2 ? "md:col-span-2 lg:col-span-1" : undefined}
-            />
-          ))}
+        <div className="mt-10 sm:mt-12">
+          <SkillsShowcase categories={skillCategories} />
         </div>
       </Container>
     </section>
