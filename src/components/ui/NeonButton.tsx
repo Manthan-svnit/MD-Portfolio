@@ -25,12 +25,9 @@ export interface NeonButtonProps {
 }
 
 const variantClasses: Record<NeonButtonVariant, string> = {
-  primary:
-    "bg-[image:var(--gradient-neon)] text-[var(--bg)] font-semibold shadow-[var(--glow-sm)] hover:shadow-[var(--glow-md)]",
-  outline:
-    "border border-[var(--border-strong)] bg-transparent text-[var(--neon)] font-medium hover:bg-[var(--neon-soft)] hover:shadow-[var(--glow-sm)]",
-  ghost:
-    "bg-transparent text-[var(--text)] font-medium hover:text-[var(--neon)] hover:[text-shadow:var(--glow-sm)] after:pointer-events-none after:absolute after:right-3 after:bottom-1.5 after:left-3 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-[image:var(--gradient-neon)] after:shadow-[var(--glow-sm)] after:transition-transform after:duration-200 hover:after:scale-x-100",
+  primary: "bg-[image:var(--gradient-neon)] text-[var(--bg)] font-semibold shadow-[var(--glow-sm)]",
+  outline: "border border-[var(--border-strong)] bg-transparent text-[var(--neon)] font-medium",
+  ghost: "bg-transparent text-[var(--text)] font-medium",
 };
 
 const sizeClasses: Record<NeonButtonSize, string> = {
@@ -40,7 +37,8 @@ const sizeClasses: Record<NeonButtonSize, string> = {
 };
 
 /**
- * Accessible neon action button supporting internal links, external links, loading state, and press feedback.
+ * Accessible neon action button supporting internal links, external links, loading state,
+ * press feedback, and pure-CSS hover/focus-visible effects via `data-variant`.
  */
 export const NeonButton = forwardRef<HTMLElement, NeonButtonProps>(function NeonButton(
   {
@@ -64,10 +62,9 @@ export const NeonButton = forwardRef<HTMLElement, NeonButtonProps>(function Neon
   const isDisabled = disabled || loading;
 
   const classes = cn(
-    "relative inline-flex items-center justify-center rounded-lg transition-[box-shadow,background-color,color,border-color,transform,opacity] duration-200 select-none",
+    "neon-btn relative isolate inline-flex items-center justify-center rounded-lg select-none",
     variantClasses[variant],
     sizeClasses[size],
-    !reducedMotion && !isDisabled && "active:scale-[0.97]",
     isDisabled && "cursor-not-allowed opacity-50",
     href && isDisabled && "pointer-events-none",
     className,
@@ -75,19 +72,41 @@ export const NeonButton = forwardRef<HTMLElement, NeonButtonProps>(function Neon
 
   const content = (
     <>
+      {!isDisabled ? (
+        <span
+          aria-hidden="true"
+          className="neon-btn-fx pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
+        >
+          {variant === "primary" ? <span className="neon-btn-sheen" /> : null}
+          {variant === "outline" ? <span className="neon-btn-fill" /> : null}
+          {variant === "ghost" ? <span className="neon-btn-underline" /> : null}
+        </span>
+      ) : null}
       {loading ? (
         <span
           aria-hidden="true"
-          className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+          className="relative z-10 h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
         />
       ) : icon ? (
-        <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "relative z-10 inline-flex shrink-0 items-center",
+            !reducedMotion && !isDisabled && "neon-btn-icon-left",
+          )}
+        >
           {icon}
         </span>
       ) : null}
-      <span>{children}</span>
+      <span className="relative z-10">{children}</span>
       {iconRight ? (
-        <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "relative z-10 inline-flex shrink-0 items-center",
+            !reducedMotion && !isDisabled && "neon-btn-icon-right",
+          )}
+        >
           {iconRight}
         </span>
       ) : null}
@@ -110,6 +129,8 @@ export const NeonButton = forwardRef<HTMLElement, NeonButtonProps>(function Neon
           href={isDisabled ? undefined : href}
           target="_blank"
           rel="noopener noreferrer"
+          data-variant={variant}
+          data-loading={loading ? "true" : undefined}
           aria-disabled={isDisabled || undefined}
           aria-busy={loading || undefined}
           aria-label={ariaLabel}
@@ -126,6 +147,8 @@ export const NeonButton = forwardRef<HTMLElement, NeonButtonProps>(function Neon
       <Link
         ref={ref as never}
         href={href}
+        data-variant={variant}
+        data-loading={loading ? "true" : undefined}
         aria-disabled={isDisabled || undefined}
         aria-busy={loading || undefined}
         aria-label={ariaLabel}
@@ -143,6 +166,8 @@ export const NeonButton = forwardRef<HTMLElement, NeonButtonProps>(function Neon
       ref={ref as never}
       type={type}
       disabled={disabled}
+      data-variant={variant}
+      data-loading={loading ? "true" : undefined}
       aria-disabled={isDisabled || undefined}
       aria-busy={loading || undefined}
       aria-label={ariaLabel}

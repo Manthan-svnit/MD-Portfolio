@@ -5,6 +5,7 @@ import { ArrowRight, FolderGit2, GraduationCap, Mail, MapPin, Target } from "luc
 import { NeonButton } from "@/components/ui/NeonButton";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { scrollToSection } from "@/lib/scroll";
+import type { BioParagraph } from "@/types";
 
 export type QuickFactIcon = "graduation" | "map" | "folder" | "target";
 
@@ -16,7 +17,7 @@ export interface QuickFact {
 }
 
 export interface AboutContentProps {
-  bio: string[];
+  bio: BioParagraph[];
   facts: QuickFact[];
 }
 
@@ -33,19 +34,54 @@ function renderFactIcon(icon: QuickFactIcon) {
   }
 }
 
+function renderParagraph(segments: BioParagraph) {
+  return segments.map((segment, idx) =>
+    typeof segment === "string" ? (
+      <span key={idx}>{segment}</span>
+    ) : (
+      <strong key={idx} className="text-neon font-medium">
+        {segment.highlight}
+      </strong>
+    ),
+  );
+}
+
 /**
- * Animated bio, quick facts grid, and section navigation buttons for the About section.
+ * Animated bio with structured highlighted phrases, quick facts grid,
+ * and section navigation buttons for the About section.
  */
 export function AboutContent({ bio, facts }: AboutContentProps) {
   const reducedMotion = useReducedMotion();
 
   const bioBlock = (
-    <div className="flex max-w-prose flex-col gap-4">
-      {bio.map((paragraph) => (
-        <p key={paragraph} className="text-base leading-relaxed text-pretty text-[var(--text)]">
-          {paragraph}
-        </p>
-      ))}
+    <div className="flex max-w-prose flex-col gap-[1.25em]">
+      {bio.map((paragraph, index) => {
+        const paragraphEl = (
+          <p
+            key={index}
+            className="leading-[1.75] text-pretty text-[var(--text)]"
+            style={{ fontSize: "clamp(1rem, 0.35vw + 0.95rem, 1.125rem)" }}
+          >
+            {renderParagraph(paragraph)}
+          </p>
+        );
+
+        if (reducedMotion) {
+          return paragraphEl;
+        }
+
+        return (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.4, delay: index * 0.08, ease: "easeOut" }}
+          >
+            {paragraphEl}
+          </motion.div>
+        );
+      })}
     </div>
   );
 
@@ -100,20 +136,13 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
-      >
-        {bioBlock}
-      </motion.div>
+      {bioBlock}
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
+        transition={{ duration: 0.45, delay: 0.16, ease: "easeOut" }}
       >
         {factsGrid}
       </motion.div>
@@ -122,7 +151,7 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }}
+        transition={{ duration: 0.45, delay: 0.24, ease: "easeOut" }}
       >
         {buttonsRow}
       </motion.div>

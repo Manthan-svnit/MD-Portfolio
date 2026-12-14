@@ -8,6 +8,9 @@ export interface NavLink {
   href: string;
 }
 
+export type BioSegment = string | { highlight: string };
+export type BioParagraph = BioSegment[];
+
 export interface SiteConfig {
   name: string;
   initials: string;
@@ -20,7 +23,7 @@ export interface SiteConfig {
   socials: SocialLink[];
   resumePath: string;
   navLinks: NavLink[];
-  aboutBio: string[];
+  aboutBio: BioParagraph[];
 }
 
 export type ProjectCategory = "AI" | "Web" | "Mobile";

@@ -249,7 +249,7 @@ export function Hero() {
 
             <button
               type="button"
-              onClick={() => scrollToSection("journey")}
+              onClick={() => scrollToSection("about")}
               aria-label="Scroll to the next section"
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--neon)] transition-colors hover:bg-[var(--neon-soft)] [@media(max-height:519px)]:hidden"
             >
@@ -297,7 +297,7 @@ export function Hero() {
 
             <button
               type="button"
-              onClick={() => scrollToSection("journey")}
+              onClick={() => scrollToSection("about")}
               aria-label="Scroll to the next section"
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--neon)] transition-colors hover:bg-[var(--neon-soft)] [@media(max-height:519px)]:hidden"
             >

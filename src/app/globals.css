@@ -725,3 +725,316 @@ html.lightbox-open {
     background-color: Highlight !important;
   }
 }
+
+/* Task 2 (Button Hover Animations): Pure-CSS transform & opacity effects for NeonButton */
+.neon-btn {
+  transition:
+    transform 260ms ease-out,
+    color 260ms ease-out,
+    border-color 260ms ease-out,
+    opacity 200ms ease-out;
+}
+
+.neon-btn-icon-left,
+.neon-btn-icon-right {
+  transition: transform 260ms ease-out;
+}
+
+.neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled)::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--gradient-neon);
+  filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease-out;
+}
+
+.neon-btn-sheen {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    color-mix(in srgb, var(--text) 34%, transparent) 50%,
+    transparent 85%
+  );
+  transform: translateX(-160%) skewX(-20deg);
+  opacity: 0;
+  transition:
+    transform 600ms ease-out,
+    opacity 200ms ease-out;
+}
+
+.neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled)::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--neon-soft);
+  filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease-out;
+}
+
+.neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.94);
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon));
+  background-position:
+    top 0 left 0,
+    top 0 left 0,
+    top 0 right 0,
+    top 0 right 0,
+    bottom 0 left 0,
+    bottom 0 left 0,
+    bottom 0 right 0,
+    bottom 0 right 0;
+  background-size:
+    8px 1.5px,
+    1.5px 8px,
+    8px 1.5px,
+    1.5px 8px,
+    8px 1.5px,
+    1.5px 8px,
+    8px 1.5px,
+    1.5px 8px;
+  transition:
+    opacity 260ms ease-out,
+    transform 260ms ease-out;
+}
+
+.neon-btn-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--neon) 22%, transparent),
+    color-mix(in srgb, var(--neon-deep) 16%, transparent)
+  );
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform 300ms ease-out,
+    opacity 240ms ease-out;
+}
+
+.neon-btn-underline {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.375rem;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 9999px;
+  background-image: var(--gradient-neon);
+  box-shadow: var(--glow-sm);
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 250ms ease-out,
+    opacity 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):hover {
+    transform: translateY(-2px);
+    will-change: transform;
+  }
+
+  .neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):hover::before {
+    opacity: 0.55;
+  }
+
+  .neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):hover
+    .neon-btn-sheen {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 1;
+  }
+
+  .neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):hover
+    .neon-btn-icon-left {
+    transform: scale(1.1);
+  }
+
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):hover {
+    border-color: var(--neon);
+    color: var(--text);
+    will-change: transform;
+  }
+
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):hover::before {
+    opacity: 0.9;
+  }
+
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):hover::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):hover
+    .neon-btn-fill {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  .neon-btn[data-variant="ghost"]:not([aria-disabled="true"]):not(:disabled):hover {
+    color: var(--neon);
+  }
+
+  .neon-btn[data-variant="ghost"]:not([aria-disabled="true"]):not(:disabled):hover
+    .neon-btn-underline {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  .neon-btn:not([aria-disabled="true"]):not(:disabled):hover .neon-btn-icon-right {
+    transform: translateX(4px);
+  }
+}
+
+.neon-btn:not([aria-disabled="true"]):not(:disabled):focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 5px;
+}
+
+.neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):focus-visible {
+  transform: translateY(-2px);
+}
+
+.neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):focus-visible::before {
+  opacity: 0.55;
+}
+
+.neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):focus-visible
+  .neon-btn-sheen {
+  transform: translateX(260%) skewX(-20deg);
+  opacity: 1;
+}
+
+.neon-btn[data-variant="primary"]:not([aria-disabled="true"]):not(:disabled):focus-visible
+  .neon-btn-icon-left {
+  transform: scale(1.1);
+}
+
+.neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):focus-visible {
+  border-color: var(--neon);
+  color: var(--text);
+}
+
+.neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):focus-visible::before {
+  opacity: 0.9;
+}
+
+.neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):focus-visible::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):focus-visible
+  .neon-btn-fill {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.neon-btn[data-variant="ghost"]:not([aria-disabled="true"]):not(:disabled):focus-visible {
+  color: var(--neon);
+}
+
+.neon-btn[data-variant="ghost"]:not([aria-disabled="true"]):not(:disabled):focus-visible
+  .neon-btn-underline {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.neon-btn:not([aria-disabled="true"]):not(:disabled):focus-visible .neon-btn-icon-right {
+  transform: translateX(4px);
+}
+
+.neon-btn[data-variant]:not([aria-disabled="true"]):not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-btn,
+  .neon-btn::before,
+  .neon-btn::after,
+  .neon-btn-sheen,
+  .neon-btn-fill,
+  .neon-btn-underline,
+  .neon-btn-icon-left,
+  .neon-btn-icon-right {
+    transition-duration: 0.01ms !important;
+  }
+
+  .neon-btn-sheen {
+    display: none !important;
+  }
+
+  .neon-btn[data-variant]:not([aria-disabled="true"]):not(:disabled):hover,
+  .neon-btn[data-variant]:not([aria-disabled="true"]):not(:disabled):focus-visible,
+  .neon-btn[data-variant]:not([aria-disabled="true"]):not(:disabled):active,
+  .neon-btn:not([aria-disabled="true"]):not(:disabled):hover .neon-btn-icon-left,
+  .neon-btn:not([aria-disabled="true"]):not(:disabled):focus-visible .neon-btn-icon-left,
+  .neon-btn:not([aria-disabled="true"]):not(:disabled):hover .neon-btn-icon-right,
+  .neon-btn:not([aria-disabled="true"]):not(:disabled):focus-visible .neon-btn-icon-right,
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):hover::after,
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(
+      :disabled
+    ):focus-visible::after {
+    transform: none !important;
+  }
+
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):hover .neon-btn-fill,
+  .neon-btn[data-variant="outline"]:not([aria-disabled="true"]):not(:disabled):focus-visible
+    .neon-btn-fill {
+    transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .neon-btn-fx,
+  .neon-btn::before,
+  .neon-btn::after {
+    display: none !important;
+  }
+
+  .neon-btn[data-variant="primary"],
+  .neon-btn[data-variant="outline"],
+  .neon-btn[data-variant="ghost"] {
+    background-image: none !important;
+    background-color: ButtonFace !important;
+    color: ButtonText !important;
+    border: 1px solid ButtonText !important;
+    box-shadow: none !important;
+  }
+
+  .neon-btn:not([aria-disabled="true"]):not(:disabled):hover,
+  .neon-btn:not([aria-disabled="true"]):not(:disabled):focus-visible {
+    border-color: Highlight !important;
+    color: Highlight !important;
+  }
+}
