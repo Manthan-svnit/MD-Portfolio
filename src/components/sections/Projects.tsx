@@ -36,12 +36,9 @@ export function Projects() {
 
         <div className="mt-14 flex flex-col gap-16 lg:mt-20 lg:gap-24">
           {featuredProjects.map((project, index) => (
-            <ProjectShowcase
-              key={project.id}
-              project={project}
-              images={getProjectImages(project)}
-              index={index}
-            />
+            <div key={project.id} id={`project-${project.slug}`} className="scroll-mt-24">
+              <ProjectShowcase project={project} images={getProjectImages(project)} index={index} />
+            </div>
           ))}
         </div>
 

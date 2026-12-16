@@ -3,13 +3,64 @@ export interface SocialLink {
   url: string;
 }
 
+export interface CodingProfileConfig {
+  username: string;
+  url: string;
+}
+
+export interface CodingConfig {
+  github: CodingProfileConfig;
+  leetcode: CodingProfileConfig;
+}
+
 export interface NavLink {
   label: string;
   href: string;
 }
 
+export interface BioSegmentHighlight {
+  highlight: string;
+}
+
 export type BioSegment = string | { highlight: string };
 export type BioParagraph = BioSegment[];
+
+export interface HeroSceneConfig {
+  statusLabel: string;
+  coreLabel: string;
+  scanLabel: string;
+  linkLabel: string;
+}
+
+export interface HeroChipsConfig {
+  inner: readonly string[];
+  outer: readonly string[];
+}
+
+export interface ResolvedHeroChip {
+  name: string;
+  usedIn: string[];
+}
+
+export type HeroDomainIconKey = "brain" | "network" | "research" | "game";
+
+export interface HeroDomain {
+  id: string;
+  mono: string;
+  label: string;
+  note?: string;
+  icon: HeroDomainIconKey;
+  href?: string | null;
+}
+
+export interface ResolvedHeroDomain {
+  id: string;
+  mono: string;
+  label: string;
+  note?: string;
+  icon: HeroDomainIconKey;
+  href: string | null;
+}
 
 export interface SiteConfig {
   name: string;
@@ -113,6 +164,67 @@ export interface Achievement {
 }
 
 export type ContactFieldName = "name" | "email" | "message";
+
+export type LeadershipIconKey = "bot" | "code" | "events" | "bootcamp";
+
+export interface LeadershipItem {
+  id: string;
+  role: string;
+  committee: string;
+  event: string;
+  institution: string;
+  period: string;
+  summary: string;
+  icon: LeadershipIconKey;
+}
+
+export interface LeetCodeStats {
+  total: number;
+  easy: number;
+  medium: number;
+  hard: number;
+  totals: {
+    easy: number;
+    medium: number;
+    hard: number;
+  } | null;
+  ranking: number | null;
+  contest: {
+    rating: number;
+    attended: number;
+  } | null;
+  fetchedAt: string;
+}
+
+export interface GitHubContributionDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface GitHubStats {
+  weeks: GitHubContributionDay[][];
+  total: number;
+  currentStreak: number;
+  longestStreak: number;
+  publicRepos: number;
+  followers: number;
+  fetchedAt: string;
+}
+
+export type StatsSourceStatus = "LIVE" | "CACHED" | "SNAPSHOT" | "UNAVAILABLE";
+
+export interface StatsLoadResult<T> {
+  status: StatsSourceStatus;
+  data: T | null;
+  updatedAt: string | null;
+}
+
+export interface CodingStatsSnapshot {
+  capturedAt: string | null;
+  github: GitHubStats | null;
+  leetcode: LeetCodeStats | null;
+}
 
 /**
  * API contract for POST /api/contact (implemented in Step 10):

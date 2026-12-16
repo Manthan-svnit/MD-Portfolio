@@ -18,7 +18,7 @@ src/
     background/       # Interactive StarField constellation canvas
     intro/            # IntroLoader session entrance animation
     layout/           # Navbar, Footer, MotionProvider, CustomCursor
-    sections/         # Hero, Journey, Projects, About, Skills, Contact
+    sections/         # Hero, About, Experience, Projects, Skills, Contact
     seo/              # Nonce-aware JsonLd component
     ui/               # Reusable HUD cards, NeonButton, ContactForm, TurnstileWidget, ProjectCard
   data/               # Portfolio content (site, experience, projects, skills)
@@ -71,6 +71,8 @@ Configure these in `.env.local` (development) or your hosting environment:
 - `TRUST_PROXY_HEADERS` — Optional (`"true"`) to trust forwarded IP headers when running behind a trusted proxy (auto-enabled on Vercel).
 - `CONTACT_DRY_RUN` — Development-only (`"true"`) to log dry-run deliveries without calling Resend (ignored in production).
 - `CSP_REPORT_ONLY` — Optional (`"true"`) to emit `Content-Security-Policy-Report-Only` instead of enforcing `Content-Security-Policy`.
+- `GITHUB_TOKEN` — Optional server-only GitHub token (create a fine-grained token with Public repositories read-only and NO permissions) to fetch contribution graphs via GitHub GraphQL and raise API rate limits.
+- `CODING_STATS_MODE` — Development-only (`"live"` default | `"fixture"` | `"fail"`) to simulate live coding stats states in Experience (ignored in production).
 
 ## Security Design
 

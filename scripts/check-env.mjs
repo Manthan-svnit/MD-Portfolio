@@ -39,6 +39,8 @@ const VARIABLES = [
   { name: "TRUST_PROXY_HEADERS", requiredInProd: false },
   { name: "CONTACT_DRY_RUN", requiredInProd: false },
   { name: "CSP_REPORT_ONLY", requiredInProd: false },
+  { name: "GITHUB_TOKEN", requiredInProd: false },
+  { name: "CODING_STATS_MODE", requiredInProd: false },
 ];
 
 const warnings = [];
