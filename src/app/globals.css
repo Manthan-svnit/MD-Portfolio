@@ -1594,3 +1594,113 @@ html.lightbox-open {
     display: none !important;
   }
 }
+
+/* Experience Section: Status indicator, skeletons, and contribution heatmap */
+.exp-live-dot {
+  animation: exp-live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes exp-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.exp-skeleton {
+  background-color: color-mix(in srgb, var(--border) 65%, transparent);
+  animation: exp-skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes exp-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.exp-heat-cell {
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease;
+}
+
+.exp-heat-0 {
+  background-color: color-mix(in srgb, var(--border) 35%, transparent);
+}
+
+.exp-heat-1 {
+  background-color: color-mix(in srgb, var(--neon) 28%, transparent);
+}
+
+.exp-heat-2 {
+  background-color: color-mix(in srgb, var(--neon) 50%, transparent);
+}
+
+.exp-heat-3 {
+  background-color: color-mix(in srgb, var(--neon) 75%, transparent);
+}
+
+.exp-heat-4 {
+  background-color: var(--neon);
+  box-shadow: 0 0 6px var(--neon-glow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .exp-heat-cell[data-heat-label]:hover {
+    border-color: var(--neon);
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-live-dot,
+  .exp-skeleton {
+    animation: none !important;
+  }
+
+  .exp-heat-cell {
+    transition: none !important;
+  }
+
+  .exp-heat-cell[data-heat-label]:hover {
+    transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .exp-live-dot {
+    background-color: Highlight !important;
+  }
+
+  .exp-status-pill {
+    border-color: CanvasText !important;
+    background-color: Canvas !important;
+    color: CanvasText !important;
+  }
+
+  .exp-heat-cell {
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+  }
+
+  .exp-heat-0 {
+    background-color: Canvas !important;
+  }
+
+  .exp-heat-1,
+  .exp-heat-2,
+  .exp-heat-3,
+  .exp-heat-4 {
+    background-color: Highlight !important;
+  }
+}
