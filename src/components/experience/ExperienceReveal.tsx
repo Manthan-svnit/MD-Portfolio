@@ -22,9 +22,9 @@ export function ExperienceReveal({ children, className }: ExperienceRevealProps)
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 1, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.45, ease: "easeOut" }}
     >
       {children}

@@ -42,18 +42,20 @@ export function TerminalWindow({
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-strong)] px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden="true" className="flex shrink-0 items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--danger)]/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--neon)]/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--success)]/80" />
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-strong)] px-3 py-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <span aria-hidden="true" className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[var(--danger)]/80 sm:h-2.5 sm:w-2.5" />
+            <span className="h-2 w-2 rounded-full bg-[var(--neon)]/80 sm:h-2.5 sm:w-2.5" />
+            <span className="h-2 w-2 rounded-full bg-[var(--success)]/80 sm:h-2.5 sm:w-2.5" />
           </span>
-          <span className="font-mono-tech truncate text-xs font-semibold tracking-wider text-[var(--text)] uppercase">
+          <span className="font-mono-tech truncate text-[11px] font-semibold tracking-wider text-[var(--text)] uppercase sm:text-xs">
             {windowTitle}
           </span>
         </div>
-        <span className="font-mono-tech shrink-0 text-xs text-[var(--neon)]">@{username}</span>
+        <span className="font-mono-tech shrink-0 text-[11px] text-[var(--neon)] sm:text-xs">
+          @{username}
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">{children}</div>
