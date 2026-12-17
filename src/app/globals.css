@@ -1704,3 +1704,489 @@ html.lightbox-open {
     background-color: Highlight !important;
   }
 }
+
+/* Contact Section: Open Channel Uplink & Transmit Console */
+.contact-stage-grid {
+  -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+  mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+}
+
+.contact-stage-brackets::after,
+.contact-scene-brackets::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon)),
+    linear-gradient(var(--neon), var(--neon)), linear-gradient(var(--neon), var(--neon));
+  background-position:
+    top 0 left 0,
+    top 0 left 0,
+    top 0 right 0,
+    top 0 right 0,
+    bottom 0 left 0,
+    bottom 0 left 0,
+    bottom 0 right 0,
+    bottom 0 right 0;
+  background-size:
+    14px 1.5px,
+    1.5px 14px,
+    14px 1.5px,
+    1.5px 14px,
+    14px 1.5px,
+    1.5px 14px,
+    14px 1.5px,
+    1.5px 14px;
+  opacity: 0.55;
+}
+
+.open-channel-scene {
+  transition: transform 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .open-channel-scene {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+}
+
+.open-channel-scene[data-visible="false"],
+.open-channel-scene[data-visible="false"] *,
+.open-channel-scene[data-visible="false"] *::before,
+.open-channel-scene[data-visible="false"] *::after {
+  animation-play-state: paused !important;
+}
+
+.open-channel-aura {
+  background: radial-gradient(circle, var(--neon-glow) 0%, transparent 70%);
+  opacity: 0.22;
+  transition: opacity 300ms ease;
+}
+
+.open-channel-scene[data-strength="1"] .open-channel-aura {
+  opacity: 0.36;
+}
+.open-channel-scene[data-strength="2"] .open-channel-aura {
+  opacity: 0.52;
+}
+.open-channel-scene[data-strength="3"] .open-channel-aura {
+  opacity: 0.72;
+}
+.open-channel-scene[data-strength="4"] .open-channel-aura,
+.open-channel-scene[data-status="submitting"] .open-channel-aura,
+.open-channel-scene[data-status="verifying"] .open-channel-aura {
+  opacity: 0.92;
+}
+
+.open-channel-ring-inner,
+.open-channel-ring-mid,
+.open-channel-ring-outer {
+  border: 1px solid color-mix(in srgb, var(--neon) 26%, transparent);
+}
+
+.open-channel-ring-ticks {
+  border: 1.5px dashed color-mix(in srgb, var(--neon) 45%, transparent);
+  -webkit-mask-image: repeating-conic-gradient(from 0deg, black 0deg 3deg, transparent 3deg 12deg);
+  mask-image: repeating-conic-gradient(from 0deg, black 0deg 3deg, transparent 3deg 12deg);
+  animation: contact-ring-spin 60s linear infinite;
+}
+
+.open-channel-radar {
+  background: conic-gradient(from 0deg, var(--neon-soft) 0deg, transparent 60deg);
+  animation: contact-ring-spin 6s linear infinite;
+}
+
+.open-channel-scene[data-status="submitting"] .open-channel-radar,
+.open-channel-scene[data-status="verifying"] .open-channel-radar {
+  animation-duration: 2s;
+}
+
+.open-channel-ripple {
+  border: 1px solid color-mix(in srgb, var(--neon) 55%, transparent);
+  opacity: 0;
+  animation: contact-ripple-expand 4s ease-out infinite;
+}
+
+.open-channel-ripple-2 {
+  animation-delay: 1.33s;
+}
+.open-channel-ripple-3 {
+  animation-delay: 2.66s;
+}
+
+.open-channel-success-burst {
+  border: 2px solid var(--success);
+  opacity: 0;
+  animation: contact-success-ripple 1.2s ease-out forwards;
+}
+
+.open-channel-status-dot {
+  background-color: var(--neon);
+  box-shadow: var(--glow-sm);
+  animation: contact-dot-pulse 2s ease-in-out infinite;
+}
+
+.open-channel-scene[data-status="error"] .open-channel-status-dot,
+.open-channel-scene[data-status="rate_limited"] .open-channel-status-dot {
+  background-color: var(--danger);
+  box-shadow: none;
+  animation: none;
+}
+
+.open-channel-core {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--neon-glow) 60%, transparent);
+  animation: contact-core-pulse 3.6s ease-in-out infinite;
+}
+
+.open-channel-scene[data-status="submitting"] .open-channel-core,
+.open-channel-scene[data-status="verifying"] .open-channel-core,
+.open-channel-scene[data-status="success"] .open-channel-core {
+  box-shadow: var(--glow-lg);
+}
+
+.contact-channel-beam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12cqw;
+  height: 1px;
+  transform-origin: left center;
+  transform: rotate(var(--beam-angle, 0deg));
+  background: linear-gradient(to right, var(--neon), transparent);
+  opacity: 0.25;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.contact-channel-item:hover .contact-channel-beam,
+.contact-channel-item:focus-within .contact-channel-beam {
+  opacity: 0.85;
+}
+
+@media (min-width: 1024px) {
+  .open-channel-scene {
+    container-type: inline-size;
+  }
+
+  .contact-channel-item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(var(--node-angle, 0deg)) translateY(-35cqw)
+      rotate(calc(var(--node-angle, 0deg) * -1));
+  }
+}
+
+.contact-channel-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--neon);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-channel-link:hover,
+  .contact-channel-link:focus-visible {
+    will-change: transform;
+    transform: scale(1.12);
+    border-color: var(--neon);
+    box-shadow: var(--glow-md);
+  }
+
+  .contact-channel-link:hover::after,
+  .contact-channel-link:focus-visible::after {
+    animation: contact-node-ripple 650ms ease-out forwards;
+  }
+}
+
+.contact-boot-line {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.contact-boot-lines[data-boot-active="true"] .contact-boot-line-1 {
+  animation: contact-boot-type 520ms steps(24, end) forwards;
+}
+
+.contact-boot-lines[data-boot-active="true"] .contact-boot-line-2 {
+  animation: contact-boot-type 480ms steps(20, end) 520ms forwards;
+}
+
+.contact-boot-lines[data-boot-active="true"] .contact-boot-line-3 {
+  animation: contact-boot-type 520ms steps(20, end) 1020ms forwards;
+}
+
+.contact-boot-cursor {
+  display: inline-block;
+  animation: contact-cursor-blink 1s step-end infinite;
+}
+
+.contact-field-scanline {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background-image: var(--gradient-neon);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 220ms ease-out,
+    opacity 220ms ease-out;
+}
+
+.contact-field-wrap:focus-within .contact-field-scanline {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.contact-submit-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--text) 32%, transparent) 50%,
+    transparent 100%
+  );
+  animation: contact-submit-slide 1.15s linear infinite;
+}
+
+.contact-success-ring-outer {
+  animation: contact-core-pulse 3s ease-in-out infinite;
+}
+
+@keyframes contact-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes contact-ripple-expand {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes contact-success-ripple {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes contact-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes contact-core-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes contact-node-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes contact-boot-type {
+  to {
+    max-width: 40ch;
+  }
+}
+
+@keyframes contact-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes contact-submit-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open-channel-scene,
+  .contact-channel-link,
+  .contact-channel-beam,
+  .contact-strength-fill,
+  .contact-field-scanline {
+    transition: none !important;
+  }
+
+  .open-channel-scene {
+    transform: none !important;
+  }
+
+  .open-channel-ring-ticks,
+  .open-channel-radar,
+  .open-channel-ripple,
+  .open-channel-success-burst,
+  .open-channel-status-dot,
+  .open-channel-core,
+  .contact-boot-line,
+  .contact-boot-cursor,
+  .contact-submit-sweep,
+  .contact-success-ring-outer {
+    animation: none !important;
+  }
+
+  .open-channel-ripple,
+  .open-channel-radar {
+    opacity: 0.25;
+  }
+
+  .contact-boot-line {
+    max-width: 40ch !important;
+  }
+
+  .contact-channel-link:hover,
+  .contact-channel-link:focus-visible {
+    transform: none !important;
+  }
+
+  .contact-channel-link:hover::after,
+  .contact-channel-link:focus-visible::after {
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .contact-stage-brackets::after,
+  .contact-scene-brackets::after,
+  .open-channel-aura,
+  .open-channel-radar,
+  .contact-field-scanline,
+  .contact-submit-sweep {
+    display: none !important;
+  }
+
+  .open-channel-ring-inner,
+  .open-channel-ring-mid,
+  .open-channel-ring-outer,
+  .open-channel-ring-ticks,
+  .open-channel-core,
+  .contact-channel-link,
+  .contact-status-pill {
+    border-color: CanvasText !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+    box-shadow: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  .contact-channel-link:hover,
+  .contact-channel-link:focus-visible {
+    border-color: Highlight !important;
+  }
+
+  .open-channel-status-dot {
+    background-color: Highlight !important;
+    box-shadow: none !important;
+  }
+}
+
+@media print {
+  .open-channel-disc,
+  .contact-stage-grid,
+  .contact-stage-brackets::after,
+  .contact-boot-lines {
+    display: none !important;
+  }
+
+  .open-channel-scene {
+    aspect-ratio: auto !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  .open-channel-scene nav {
+    position: static !important;
+    margin-top: 0 !important;
+    pointer-events: auto !important;
+  }
+
+  .open-channel-scene ul {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+    height: auto !important;
+  }
+
+  .contact-channel-item {
+    position: static !important;
+    transform: none !important;
+  }
+
+  .contact-channel-beam {
+    display: none !important;
+  }
+
+  .contact-channel-link {
+    width: 100% !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    border-radius: 0.5rem !important;
+    padding: 0.5rem !important;
+  }
+
+  .contact-channel-link > span {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    text-align: left !important;
+    border: none !important;
+    background: transparent !important;
+  }
+}

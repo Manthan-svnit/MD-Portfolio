@@ -3,6 +3,8 @@ import { skillCategories } from "@/data/skills";
 import { getUsableUrl } from "@/lib/url";
 import type {
   CodingConfig,
+  ContactChannel,
+  ContactSceneConfig,
   HeroChipsConfig,
   HeroDomain,
   HeroSceneConfig,
@@ -228,4 +230,150 @@ export function getResolvedHeroDomains(
       href: getSafeHttpsUrl(domain.href),
     };
   });
+}
+
+export const contactScene: ContactSceneConfig = {
+  statusLabel: "CHANNEL: OPEN",
+  secondaryLabel: "SIGNAL: CLEAR",
+  timezone: "Asia/Kolkata",
+  timezoneLabel: "IST",
+  topics: [
+    {
+      id: "opportunity",
+      label: "Opportunity",
+      starter: "Hi Manthan, I'd like to talk about an opportunity: ",
+    },
+    {
+      id: "collab",
+      label: "Collaboration",
+      starter: "Hi Manthan, I'd love to collaborate on a project: ",
+    },
+    {
+      id: "research",
+      label: "Research",
+      starter: "Hi Manthan, I'd like to discuss research: ",
+    },
+    {
+      id: "hello",
+      label: "Just saying hi",
+      starter: "Hi Manthan, ",
+    },
+  ],
+};
+
+function isValidChannelHref(href: string): boolean {
+  if (href.startsWith("mailto:")) {
+    const addr = href.slice("mailto:".length).trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr);
+  }
+  if (href.startsWith("tel:")) {
+    const digits = href.slice("tel:".length).replace(/[^\d+]/g, "");
+    return digits.length >= 4 && digits !== "+";
+  }
+  return getUsableUrl(href) !== null;
+}
+
+/**
+ * Derives usable contact channels from `siteConfig` and `coding` in priority order:
+ * Email -> GitHub -> LinkedIn -> LeetCode (optional) -> Phone (when `showPhone` is true).
+ */
+export function getContactChannels(
+  config: Pick<SiteConfig, "email" | "phone" | "showPhone" | "socials"> = siteConfig,
+  codingConfig?: Partial<CodingConfig> | null,
+): ContactChannel[] {
+  const effectiveCoding = codingConfig === undefined ? coding : codingConfig;
+  const channels: ContactChannel[] = [];
+
+  const email = config.email.trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    channels.push({
+      id: "email",
+      label: "Email",
+      href: `mailto:${email}`,
+      external: false,
+      icon: "email",
+      handle: email,
+    });
+  }
+
+  const githubSocial = config.socials.find((s) => s.label.toLowerCase().includes("github"));
+  const githubUrl =
+    getUsableUrl(githubSocial?.url) ?? getUsableUrl(effectiveCoding?.github?.url ?? null);
+  if (githubUrl) {
+    let handle = effectiveCoding?.github?.username
+      ? `@${effectiveCoding.github.username}`
+      : undefined;
+    if (!handle) {
+      try {
+        const seg = new URL(githubUrl).pathname.split("/").filter(Boolean)[0];
+        if (seg) handle = `@${seg}`;
+      } catch {
+        // Ignore parse fallback
+      }
+    }
+    channels.push({
+      id: "github",
+      label: "GitHub",
+      href: githubUrl,
+      external: true,
+      icon: "github",
+      ...(handle ? { handle } : {}),
+    });
+  }
+
+  const linkedinSocial = config.socials.find((s) => s.label.toLowerCase().includes("linkedin"));
+  const linkedinUrl = getUsableUrl(linkedinSocial?.url);
+  if (linkedinUrl) {
+    channels.push({
+      id: "linkedin",
+      label: "LinkedIn",
+      href: linkedinUrl,
+      external: true,
+      icon: "linkedin",
+    });
+  }
+
+  const leetcodeUrl = getUsableUrl(effectiveCoding?.leetcode?.url ?? null);
+  if (leetcodeUrl) {
+    const handle = effectiveCoding?.leetcode?.username
+      ? `@${effectiveCoding.leetcode.username}`
+      : undefined;
+    channels.push({
+      id: "leetcode",
+      label: "LeetCode",
+      href: leetcodeUrl,
+      external: true,
+      icon: "leetcode",
+      ...(handle ? { handle } : {}),
+    });
+  }
+
+  if (config.showPhone) {
+    const sanitized = config.phone.trim().replace(/[^\d+]/g, "");
+    if (sanitized && sanitized !== "+") {
+      channels.push({
+        id: "phone",
+        label: "Phone",
+        href: `tel:${sanitized}`,
+        external: false,
+        icon: "phone",
+        handle: config.phone.trim(),
+      });
+    }
+  }
+
+  if (process.env.NODE_ENV === "development") {
+    if (channels.length < 2 || channels.length > 5) {
+      throw new Error(
+        `contactChannels must resolve between 2 and 5 usable entries (got ${channels.length})`,
+      );
+    }
+    for (const ch of channels) {
+      if (!isValidChannelHref(ch.href)) {
+        throw new Error(`Invalid contactChannel href for "${ch.id}": ${ch.href}`);
+      }
+    }
+  }
+
+  return channels;
 }

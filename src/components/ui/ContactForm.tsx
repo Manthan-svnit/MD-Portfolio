@@ -1,15 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useRef, type FormEvent } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Send } from "lucide-react";
+import { TopicChips } from "@/components/contact/TopicChips";
 import { FormField } from "@/components/ui/FormField";
 import { NeonButton } from "@/components/ui/NeonButton";
-import { TurnstileWidget, type TurnstileWidgetHandle } from "@/components/ui/TurnstileWidget";
+import {
+  isTurnstileEnabled,
+  TurnstileWidget,
+  type TurnstileWidgetHandle,
+} from "@/components/ui/TurnstileWidget";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { submitContact } from "@/lib/contactClient";
 import { cn } from "@/lib/utils";
 import { CONTACT_LIMITS, validateContact, type ContactFieldName } from "@/lib/validation";
+import type { ContactFormStatus, ContactTopic } from "@/types";
 
 type FormStatus = "idle" | "verifying" | "submitting" | "success" | "error" | "rate_limited";
 type ErrorKind = "disabled" | "server" | "network" | "captcha" | null;
@@ -184,15 +190,26 @@ function formatCountdown(seconds: number): string {
 
 export interface ContactFormProps {
   contactEmail: string;
+  topics?: readonly ContactTopic[];
+  onStatusChange?: (status: ContactFormStatus) => void;
+  onStrengthChange?: (strength: 0 | 1 | 2 | 3 | 4) => void;
 }
 
 /**
  * Contact form with shared Zod validation, focus management, honeypot trap,
  * countdown rate-limit UI, and animated confirmation view.
  */
-export function ContactForm({ contactEmail }: ContactFormProps) {
+export function ContactForm({
+  contactEmail,
+  topics,
+  onStatusChange,
+  onStrengthChange,
+}: ContactFormProps) {
   const reducedMotion = useReducedMotion();
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
+  const [hasCaptchaToken, setHasCaptchaToken] = useState(false);
+  const prevStatusRef = useRef<FormStatus | null>(null);
+  const prevStrengthRef = useRef<number | null>(null);
 
   const nameRef = useRef<HTMLInputElement | null>(null);
   const emailRef = useRef<HTMLInputElement | null>(null);
@@ -241,6 +258,25 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
     return () => window.clearInterval(interval);
   }, [state.status]);
 
+  useEffect(() => {
+    if (!isTurnstileEnabled || state.status === "success") {
+      return undefined;
+    }
+    const checkToken = () => {
+      const present = Boolean(turnstileRef.current?.getToken());
+      setHasCaptchaToken((prev) => (prev === present ? prev : present));
+    };
+    const timer = window.setInterval(checkToken, 350);
+    return () => window.clearInterval(timer);
+  }, [state.status]);
+
+  useEffect(() => {
+    if (prevStatusRef.current !== state.status) {
+      prevStatusRef.current = state.status;
+      onStatusChange?.(state.status);
+    }
+  }, [state.status, onStatusChange]);
+
   const focusFirstInvalid = (errors: Partial<Record<ContactFieldName, string>>) => {
     if (errors.name) {
       nameRef.current?.focus();
@@ -279,6 +315,57 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
   const handleFieldBlur = (field: ContactFieldName) => {
     const error = validateSingleField(field, state.values);
     dispatch({ type: "BLUR_FIELD", field, error });
+  };
+
+  const isNameValid =
+    state.values.name.trim().length > 0 && !validateSingleField("name", state.values);
+  const isEmailValid =
+    state.values.email.trim().length > 0 && !validateSingleField("email", state.values);
+  const isMessageValid =
+    state.values.message.trim().length > 0 && !validateSingleField("message", state.values);
+  const isSecuritySatisfied = isTurnstileEnabled
+    ? state.status !== "success" && hasCaptchaToken
+    : isNameValid && isEmailValid && isMessageValid;
+
+  const computedStrength = ((isNameValid ? 1 : 0) +
+    (isEmailValid ? 1 : 0) +
+    (isMessageValid ? 1 : 0) +
+    (isSecuritySatisfied ? 1 : 0)) as 0 | 1 | 2 | 3 | 4;
+
+  useEffect(() => {
+    if (prevStrengthRef.current !== computedStrength) {
+      prevStrengthRef.current = computedStrength;
+      onStrengthChange?.(computedStrength);
+    }
+  }, [computedStrength, onStrengthChange]);
+
+  const handleSelectTopic = (starter: string) => {
+    const current = state.values.message;
+    let nextValue = current;
+
+    if (!current.trim()) {
+      nextValue = starter.slice(0, CONTACT_LIMITS.messageMax);
+    } else {
+      const alreadyHasStarter = topics?.some((topic) =>
+        current.startsWith(topic.starter.trimEnd()),
+      );
+      if (!alreadyHasStarter) {
+        const joined = current.endsWith("\n") ? `${current}${starter}` : `${current}\n${starter}`;
+        nextValue = joined.slice(0, CONTACT_LIMITS.messageMax);
+      }
+    }
+
+    if (nextValue !== current) {
+      handleFieldChange("message", nextValue);
+    }
+
+    window.requestAnimationFrame(() => {
+      const el = messageRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(nextValue.length, nextValue.length);
+      }
+    });
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -378,6 +465,9 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
         window.clearTimeout(timeoutId);
       }
       turnstileRef.current?.reset();
+      if (mountedRef.current) {
+        setHasCaptchaToken(false);
+      }
       submittingGuardRef.current = false;
     }
   };
@@ -385,6 +475,7 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
   const handleReset = () => {
     firstFocusTimeRef.current = null;
     shouldFocusNameOnMountRef.current = true;
+    setHasCaptchaToken(false);
     dispatch({ type: "RESET_FORM" });
   };
 
@@ -400,6 +491,7 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
       onSubmit={handleSubmit}
       onFocusCapture={() => turnstileRef.current?.triggerLoad()}
       onMouseEnter={() => turnstileRef.current?.triggerLoad()}
+      className="flex min-h-[38rem] flex-col justify-between sm:min-h-[46rem]"
     >
       <div role="status" aria-live="polite" className="sr-only">
         {state.statusAnnouncement}
@@ -459,6 +551,18 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
             />
           )}
         </FormField>
+
+        {topics && topics.length > 0 ? (
+          <TopicChips
+            topics={topics}
+            onSelectTopic={handleSelectTopic}
+            disabled={
+              state.status === "verifying" ||
+              state.status === "submitting" ||
+              state.status === "rate_limited"
+            }
+          />
+        ) : null}
 
         <FormField
           id="contact-message"
@@ -522,6 +626,12 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
                 aria-hidden="true"
               />
               <p>
+                <span
+                  aria-hidden="true"
+                  className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
+                >
+                  ERR&gt;
+                </span>
                 You&apos;ve sent a few messages already. Please try again in{" "}
                 <span className="font-mono font-semibold text-[var(--neon)] tabular-nums">
                   {formatCountdown(state.retryRemaining)}
@@ -541,6 +651,12 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
               <div>
                 {state.errorKind === "captcha" ? (
                   <p>
+                    <span
+                      aria-hidden="true"
+                      className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
+                    >
+                      ERR&gt;
+                    </span>
                     We couldn&apos;t verify you&apos;re human. Please try again, or email me
                     directly at{" "}
                     <a
@@ -552,6 +668,12 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
                   </p>
                 ) : (
                   <p>
+                    <span
+                      aria-hidden="true"
+                      className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
+                    >
+                      ERR&gt;
+                    </span>
                     Sorry, your message couldn&apos;t be sent. Please try again, or email me
                     directly at{" "}
                     <a
@@ -574,78 +696,100 @@ export function ContactForm({ contactEmail }: ContactFormProps) {
 
         <TurnstileWidget ref={turnstileRef} fallbackEmail={contactEmail} />
 
-        <NeonButton
-          type="submit"
-          variant="primary"
-          size="lg"
-          loading={state.status === "verifying" || state.status === "submitting"}
-          disabled={state.status === "rate_limited"}
-          iconRight={
-            state.status === "verifying" || state.status === "submitting" ? undefined : (
-              <Send className="h-4 w-4" />
-            )
-          }
-          className="w-full"
-        >
-          {state.status === "verifying"
-            ? "Verifying…"
-            : state.status === "submitting"
-              ? "Sending…"
-              : "Send Message"}
-        </NeonButton>
+        <div className="relative overflow-hidden rounded-xl">
+          <NeonButton
+            type="submit"
+            variant="primary"
+            size="lg"
+            loading={state.status === "verifying" || state.status === "submitting"}
+            disabled={state.status === "rate_limited"}
+            iconRight={
+              state.status === "verifying" || state.status === "submitting" ? undefined : (
+                <Send className="h-4 w-4" />
+              )
+            }
+            className="w-full"
+          >
+            {state.status === "verifying"
+              ? "Verifying…"
+              : state.status === "submitting"
+                ? "Sending…"
+                : "Send Message"}
+          </NeonButton>
+          {state.status === "verifying" || state.status === "submitting" ? (
+            <span aria-hidden="true" className="contact-submit-sweep pointer-events-none" />
+          ) : null}
+        </div>
       </div>
     </form>
   );
 
   const successView = (
-    <div className="flex min-h-[24rem] flex-col items-center justify-center gap-4 py-8 text-center">
-      <div
-        className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--success)]/40 bg-[var(--success-soft)]"
-        style={{ boxShadow: "0 0 18px var(--success-soft)" }}
-      >
-        <svg
-          viewBox="0 0 52 52"
-          className="h-10 w-10 text-[var(--success)]"
-          fill="none"
+    <div className="flex min-h-[38rem] flex-col items-center justify-center gap-4 py-8 text-center sm:min-h-[46rem]">
+      <div className="relative flex h-24 w-24 items-center justify-center">
+        <span
           aria-hidden="true"
+          className="contact-success-ring-outer absolute inset-0 rounded-full border border-[var(--success)]/30"
+        />
+        <span
+          aria-hidden="true"
+          className="contact-success-ring-inner absolute inset-2.5 rounded-full border border-[var(--success)]/45"
+        />
+        <div
+          className="relative flex h-14 w-14 items-center justify-center rounded-full border border-[var(--success)]/50 bg-[var(--success-soft)]"
+          style={{ boxShadow: "0 0 22px var(--success-soft)" }}
         >
-          {reducedMotion ? (
-            <>
-              <circle cx="26" cy="26" r="22" stroke="currentColor" strokeWidth="3" />
-              <path
-                d="M15 27 L23 35 L38 18"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </>
-          ) : (
-            <>
-              <motion.circle
-                cx="26"
-                cy="26"
-                r="22"
-                stroke="currentColor"
-                strokeWidth="3"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-              />
-              <motion.path
-                d="M15 27 L23 35 L38 18"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 0.35, delay: 0.25, ease: "easeOut" }}
-              />
-            </>
-          )}
-        </svg>
+          <svg
+            viewBox="0 0 52 52"
+            className="h-9 w-9 text-[var(--success)]"
+            fill="none"
+            aria-hidden="true"
+          >
+            {reducedMotion ? (
+              <>
+                <circle cx="26" cy="26" r="22" stroke="currentColor" strokeWidth="3" />
+                <path
+                  d="M15 27 L23 35 L38 18"
+                  stroke="currentColor"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </>
+            ) : (
+              <>
+                <motion.circle
+                  cx="26"
+                  cy="26"
+                  r="22"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 0.45, ease: "easeOut" }}
+                />
+                <motion.path
+                  d="M15 27 L23 35 L38 18"
+                  stroke="currentColor"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 0.35, delay: 0.25, ease: "easeOut" }}
+                />
+              </>
+            )}
+          </svg>
+        </div>
       </div>
+
+      <p
+        aria-hidden="true"
+        className="font-mono-tech text-xs tracking-[0.2em] text-[var(--success)] uppercase"
+      >
+        TRANSMISSION RECEIVED
+      </p>
 
       <h3
         ref={setSuccessHeadingRef}

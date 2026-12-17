@@ -163,6 +163,34 @@ export interface Achievement {
   };
 }
 
+export interface ContactTopic {
+  id: string;
+  label: string;
+  starter: string;
+}
+
+export interface ContactSceneConfig {
+  statusLabel: string;
+  secondaryLabel: string;
+  timezone: string;
+  timezoneLabel: string;
+  topics: readonly ContactTopic[];
+}
+
+export type ContactChannelIcon = "email" | "github" | "linkedin" | "leetcode" | "phone";
+
+export interface ContactChannel {
+  id: ContactChannelIcon;
+  label: string;
+  href: string;
+  external: boolean;
+  icon: ContactChannelIcon;
+  handle?: string;
+}
+
+export type ContactFormStatus =
+  "idle" | "verifying" | "submitting" | "success" | "error" | "rate_limited";
+
 export type ContactFieldName = "name" | "email" | "message";
 
 export type LeadershipIconKey = "bot" | "code" | "events" | "bootcamp";

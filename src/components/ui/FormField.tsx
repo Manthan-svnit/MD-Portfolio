@@ -49,16 +49,27 @@ export function FormField({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-[var(--text)]">
+        <label
+          htmlFor={id}
+          className="font-mono-tech text-xs font-medium tracking-wider text-[var(--text)] uppercase"
+        >
+          <span aria-hidden="true" className="mr-1.5 text-[var(--neon)]">
+            &gt;
+          </span>
           <span>{label}</span>
           {required ? (
-            <span className="ml-1.5 text-xs font-normal text-[var(--text-muted)]">(required)</span>
+            <span className="ml-1.5 text-[11px] font-normal tracking-normal text-[var(--text-muted)] lowercase">
+              (required)
+            </span>
           ) : null}
         </label>
         {counter ? <div className="shrink-0">{counter}</div> : null}
       </div>
 
-      {children(controlProps)}
+      <div className="contact-field-wrap relative">
+        {children(controlProps)}
+        <span aria-hidden="true" className="contact-field-scanline" />
+      </div>
 
       <div className="min-h-5">
         {error ? (
