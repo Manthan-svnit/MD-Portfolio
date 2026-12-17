@@ -35,8 +35,6 @@ export function Contact() {
           sceneConfig={contactScene}
           topics={contactScene.topics}
           email={siteConfig.email}
-          phone={siteConfig.phone}
-          showPhone={siteConfig.showPhone}
           location={siteConfig.location}
         />
       </Container>

@@ -40,7 +40,7 @@ Before committing or adding any screenshot, inspect it carefully and **blur, cro
 
 - API keys, auth tokens, `.env` contents, or database connection strings
 - Personal data, real user records, private admin emails, or customer details
-- Personal email addresses and phone numbers (unless intentionally public)
+- Personal email addresses or private contact details (unless intentionally public)
 - Internal URLs, local credentials, or payment test/live secrets
 
 ## 5. Adding a Deployed Live Link

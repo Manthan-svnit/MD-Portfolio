@@ -68,8 +68,6 @@ export interface SiteConfig {
   tagline: string;
   introLine: string;
   email: string;
-  phone: string;
-  showPhone: boolean;
   location: string;
   socials: SocialLink[];
   resumePath: string;
@@ -177,7 +175,7 @@ export interface ContactSceneConfig {
   topics: readonly ContactTopic[];
 }
 
-export type ContactChannelIcon = "email" | "github" | "linkedin" | "leetcode" | "phone";
+export type ContactChannelIcon = "email" | "github" | "linkedin" | "leetcode";
 
 export interface ContactChannel {
   id: ContactChannelIcon;

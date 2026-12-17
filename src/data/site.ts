@@ -19,8 +19,6 @@ export const siteConfig: SiteConfig = {
   tagline: "AI & Full-Stack Developer",
   introLine: "Hello! I'm",
   email: "manthanmd21@gmail.com",
-  phone: "+91-9316564230",
-  showPhone: true,
   location: "Surat, Gujarat, India",
   socials: [
     {
@@ -266,19 +264,15 @@ function isValidChannelHref(href: string): boolean {
     const addr = href.slice("mailto:".length).trim();
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr);
   }
-  if (href.startsWith("tel:")) {
-    const digits = href.slice("tel:".length).replace(/[^\d+]/g, "");
-    return digits.length >= 4 && digits !== "+";
-  }
   return getUsableUrl(href) !== null;
 }
 
 /**
  * Derives usable contact channels from `siteConfig` and `coding` in priority order:
- * Email -> GitHub -> LinkedIn -> LeetCode (optional) -> Phone (when `showPhone` is true).
+ * Email -> GitHub -> LinkedIn -> LeetCode (optional).
  */
 export function getContactChannels(
-  config: Pick<SiteConfig, "email" | "phone" | "showPhone" | "socials"> = siteConfig,
+  config: Pick<SiteConfig, "email" | "socials"> = siteConfig,
   codingConfig?: Partial<CodingConfig> | null,
 ): ContactChannel[] {
   const effectiveCoding = codingConfig === undefined ? coding : codingConfig;
@@ -348,24 +342,10 @@ export function getContactChannels(
     });
   }
 
-  if (config.showPhone) {
-    const sanitized = config.phone.trim().replace(/[^\d+]/g, "");
-    if (sanitized && sanitized !== "+") {
-      channels.push({
-        id: "phone",
-        label: "Phone",
-        href: `tel:${sanitized}`,
-        external: false,
-        icon: "phone",
-        handle: config.phone.trim(),
-      });
-    }
-  }
-
   if (process.env.NODE_ENV === "development") {
-    if (channels.length < 2 || channels.length > 5) {
+    if (channels.length < 2 || channels.length > 4) {
       throw new Error(
-        `contactChannels must resolve between 2 and 5 usable entries (got ${channels.length})`,
+        `contactChannels must resolve between 2 and 4 usable entries (got ${channels.length})`,
       );
     }
     for (const ch of channels) {

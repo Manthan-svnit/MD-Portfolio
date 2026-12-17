@@ -47,7 +47,7 @@ export function FormField({
   };
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col gap-1", className)}>
       <div className="flex items-baseline justify-between gap-2">
         <label
           htmlFor={id}
@@ -71,21 +71,19 @@ export function FormField({
         <span aria-hidden="true" className="contact-field-scanline" />
       </div>
 
-      <div className="min-h-5">
-        {error ? (
-          <p
-            id={errorId}
-            className="flex items-start gap-1.5 text-xs leading-snug text-[var(--danger)]"
-          >
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </p>
-        ) : helpText ? (
-          <p id={helpId} className="text-xs leading-snug text-[var(--text-muted)]">
-            {helpText}
-          </p>
-        ) : null}
-      </div>
+      {error ? (
+        <p
+          id={errorId}
+          className="flex items-start gap-1.5 text-xs leading-snug text-[var(--danger)]"
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      ) : helpText ? (
+        <p id={helpId} className="text-xs leading-snug text-[var(--text-muted)]">
+          {helpText}
+        </p>
+      ) : null}
     </div>
   );
 }

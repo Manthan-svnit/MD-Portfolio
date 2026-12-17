@@ -6,5 +6,3 @@ export const projectImageFiles: Record<string, string[]> = {
   nova: ["Nova1.webp"],
   "testimonial-studio": ["HTT.webp"],
 };
-
-export const hasProfilePhoto = true;

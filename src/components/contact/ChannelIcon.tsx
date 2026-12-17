@@ -1,4 +1,4 @@
-import { Mail, Phone } from "lucide-react";
+import { Mail } from "lucide-react";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "@/components/ui/icons";
 import type { ContactChannelIcon } from "@/types";
 
@@ -15,8 +15,6 @@ export function ChannelIcon({ icon, size = 18, className }: ChannelIconProps) {
   switch (icon) {
     case "email":
       return <Mail width={size} height={size} className={className} aria-hidden="true" />;
-    case "phone":
-      return <Phone width={size} height={size} className={className} aria-hidden="true" />;
     case "github":
       return <GithubIcon size={size} className={className} />;
     case "linkedin":

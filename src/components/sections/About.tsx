@@ -1,19 +1,15 @@
 import { AboutContent, type QuickFact } from "@/components/ui/AboutContent";
-import { AboutVisual } from "@/components/ui/AboutVisual";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { achievements, journeyItems } from "@/data/experience";
-import { hasProfilePhoto } from "@/data/mediaManifest.generated";
 import { projects } from "@/data/projects";
 import { siteConfig } from "@/data/site";
 
 /**
- * About section (Server Component) reading `hasProfilePhoto` from the build-time
- * media manifest and computing quick facts from the single-source data files.
+ * About section (Server Component) computing quick facts from the single-source data files
+ * and passing structured bio copy and facts into the responsive AboutContent layout.
  */
 export function About() {
-  const hasPhoto = hasProfilePhoto;
-
   const educationItem = journeyItems.find((item) => item.type === "education");
   const problemStat = achievements.find((item) => item.id === "problem-solving")?.stat;
   const projectCount = projects.length;
@@ -64,18 +60,8 @@ export function About() {
       <Container>
         <SectionHeading id="about-heading" title="About Me" align="center" />
 
-        <div className="mt-10 grid grid-cols-1 items-center gap-8 sm:mt-14 sm:gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="flex justify-center lg:col-span-5">
-            <AboutVisual
-              hasPhoto={hasPhoto}
-              initials={siteConfig.initials}
-              isDev={process.env.NODE_ENV === "development"}
-            />
-          </div>
-
-          <div className="lg:col-span-7">
-            <AboutContent bio={siteConfig.aboutBio} facts={quickFacts} />
-          </div>
+        <div className="mt-10 sm:mt-14">
+          <AboutContent bio={siteConfig.aboutBio} facts={quickFacts} />
         </div>
       </Container>
     </section>

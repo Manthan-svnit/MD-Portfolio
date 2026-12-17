@@ -216,12 +216,44 @@ export function ContactForm({
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const successHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
+  const lastFormHeightRef = useRef(0);
 
   const firstFocusTimeRef = useRef<number | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const submittingGuardRef = useRef(false);
   const shouldFocusNameOnMountRef = useRef(false);
   const mountedRef = useRef(true);
+
+  const updateFormHeight = useCallback((height: number) => {
+    if (height <= 0) return;
+    if (Math.abs(height - lastFormHeightRef.current) > 2) {
+      lastFormHeightRef.current = height;
+      wrapperRef.current?.style.setProperty("--form-h", `${height}px`);
+    }
+  }, []);
+
+  const setFormRef = useCallback(
+    (node: HTMLFormElement | null) => {
+      resizeObserverRef.current?.disconnect();
+      resizeObserverRef.current = null;
+      if (!node) return;
+      updateFormHeight(node.getBoundingClientRect().height);
+      if (typeof ResizeObserver === "undefined") return;
+      const ro = new ResizeObserver((entries) => {
+        const entry = entries[entries.length - 1];
+        const nextHeight =
+          entry?.borderBoxSize?.[0]?.blockSize ??
+          entry?.contentRect.height ??
+          node.getBoundingClientRect().height;
+        updateFormHeight(nextHeight);
+      });
+      ro.observe(node);
+      resizeObserverRef.current = ro;
+    },
+    [updateFormHeight],
+  );
 
   const setNameRef = useCallback((node: HTMLInputElement | null) => {
     nameRef.current = node;
@@ -247,6 +279,8 @@ export function ContactForm({
     return () => {
       mountedRef.current = false;
       abortControllerRef.current?.abort();
+      resizeObserverRef.current?.disconnect();
+      resizeObserverRef.current = null;
     };
   }, []);
 
@@ -262,12 +296,51 @@ export function ContactForm({
     if (!isTurnstileEnabled || state.status === "success") {
       return undefined;
     }
+
+    let isInView = true;
+    let timer: number | undefined;
+
     const checkToken = () => {
       const present = Boolean(turnstileRef.current?.getToken());
       setHasCaptchaToken((prev) => (prev === present ? prev : present));
     };
-    const timer = window.setInterval(checkToken, 350);
-    return () => window.clearInterval(timer);
+
+    const syncPolling = () => {
+      const shouldPoll = isInView && document.visibilityState !== "hidden";
+      if (shouldPoll) {
+        checkToken();
+        if (timer === undefined) {
+          timer = window.setInterval(checkToken, 500);
+        }
+      } else if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && wrapperRef.current) {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          const latest = entries[entries.length - 1];
+          isInView = latest?.isIntersecting ?? true;
+          syncPolling();
+        },
+        { threshold: 0.01 },
+      );
+      intersectionObserver.observe(wrapperRef.current);
+    }
+
+    syncPolling();
+    document.addEventListener("visibilitychange", syncPolling);
+
+    return () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+      }
+      intersectionObserver?.disconnect();
+      document.removeEventListener("visibilitychange", syncPolling);
+    };
   }, [state.status]);
 
   useEffect(() => {
@@ -485,72 +558,75 @@ export function ContactForm({
 
   const formView = (
     <form
+      ref={setFormRef}
       method="post"
       action="/api/contact"
       noValidate
       onSubmit={handleSubmit}
       onFocusCapture={() => turnstileRef.current?.triggerLoad()}
       onMouseEnter={() => turnstileRef.current?.triggerLoad()}
-      className="flex min-h-[38rem] flex-col justify-between sm:min-h-[46rem]"
+      className="flex flex-col gap-3"
     >
       <div role="status" aria-live="polite" className="sr-only">
         {state.statusAnnouncement}
       </div>
 
-      <div className="flex flex-col gap-4">
-        <FormField
-          id="contact-name"
-          label="Name"
-          required
-          error={state.touched.name ? state.errors.name : undefined}
-        >
-          {(controlProps) => (
-            <input
-              {...controlProps}
-              ref={setNameRef}
-              type="text"
-              name="name"
-              autoComplete="name"
-              maxLength={CONTACT_LIMITS.nameMax}
-              autoCapitalize="words"
-              spellCheck={false}
-              placeholder="Enter your name"
-              value={state.values.name}
-              onFocus={recordFirstFocus}
-              onChange={(e) => handleFieldChange("name", e.target.value)}
-              onBlur={() => handleFieldBlur("name")}
-              className="field"
-            />
-          )}
-        </FormField>
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <FormField
+            id="contact-name"
+            label="Name"
+            required
+            error={state.touched.name ? state.errors.name : undefined}
+          >
+            {(controlProps) => (
+              <input
+                {...controlProps}
+                ref={setNameRef}
+                type="text"
+                name="name"
+                autoComplete="name"
+                maxLength={CONTACT_LIMITS.nameMax}
+                autoCapitalize="words"
+                spellCheck={false}
+                placeholder="Enter your name"
+                value={state.values.name}
+                onFocus={recordFirstFocus}
+                onChange={(e) => handleFieldChange("name", e.target.value)}
+                onBlur={() => handleFieldBlur("name")}
+                className="field"
+              />
+            )}
+          </FormField>
 
-        <FormField
-          id="contact-email"
-          label="Email"
-          required
-          error={state.touched.email ? state.errors.email : undefined}
-        >
-          {(controlProps) => (
-            <input
-              {...controlProps}
-              ref={emailRef}
-              type="email"
-              name="email"
-              autoComplete="email"
-              inputMode="email"
-              autoCapitalize="none"
-              autoCorrect="off"
-              maxLength={CONTACT_LIMITS.emailMax}
-              spellCheck={false}
-              placeholder="Enter your email"
-              value={state.values.email}
-              onFocus={recordFirstFocus}
-              onChange={(e) => handleFieldChange("email", e.target.value)}
-              onBlur={() => handleFieldBlur("email")}
-              className="field"
-            />
-          )}
-        </FormField>
+          <FormField
+            id="contact-email"
+            label="Email"
+            required
+            error={state.touched.email ? state.errors.email : undefined}
+          >
+            {(controlProps) => (
+              <input
+                {...controlProps}
+                ref={emailRef}
+                type="email"
+                name="email"
+                autoComplete="email"
+                inputMode="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                maxLength={CONTACT_LIMITS.emailMax}
+                spellCheck={false}
+                placeholder="Enter your email"
+                value={state.values.email}
+                onFocus={recordFirstFocus}
+                onChange={(e) => handleFieldChange("email", e.target.value)}
+                onBlur={() => handleFieldBlur("email")}
+                className="field"
+              />
+            )}
+          </FormField>
+        </div>
 
         {topics && topics.length > 0 ? (
           <TopicChips
@@ -588,14 +664,14 @@ export function ContactForm({
               ref={messageRef}
               name="message"
               maxLength={CONTACT_LIMITS.messageMax}
-              rows={6}
+              rows={4}
               autoComplete="off"
               placeholder="Enter your message"
               value={state.values.message}
               onFocus={recordFirstFocus}
               onChange={(e) => handleFieldChange("message", e.target.value)}
               onBlur={() => handleFieldBlur("message")}
-              className="field"
+              className="field max-h-[20rem] min-h-[6.5rem] resize-y"
             />
           )}
         </FormField>
@@ -614,118 +690,127 @@ export function ContactForm({
           />
         </div>
 
-        {/* Reserved status/error space to keep submit button position stable */}
-        <div className="min-h-[4.5rem]">
-          {state.status === "rate_limited" ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-[var(--danger)]/50 bg-[var(--danger-soft)] p-3.5 text-sm text-[var(--text)]"
-            >
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]"
-                aria-hidden="true"
-              />
-              <p>
-                <span
-                  aria-hidden="true"
-                  className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
-                >
-                  ERR&gt;
-                </span>
-                You&apos;ve sent a few messages already. Please try again in{" "}
-                <span className="font-mono font-semibold text-[var(--neon)] tabular-nums">
-                  {formatCountdown(state.retryRemaining)}
-                </span>
-                .
-              </p>
-            </div>
-          ) : state.status === "error" ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-[var(--danger)]/50 bg-[var(--danger-soft)] p-3.5 text-sm text-[var(--text)]"
-            >
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]"
-                aria-hidden="true"
-              />
-              <div>
-                {state.errorKind === "captcha" ? (
-                  <p>
-                    <span
-                      aria-hidden="true"
-                      className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
-                    >
-                      ERR&gt;
-                    </span>
-                    We couldn&apos;t verify you&apos;re human. Please try again, or email me
-                    directly at{" "}
-                    <a
-                      href={`mailto:${contactEmail}`}
-                      className="font-medium text-[var(--neon)] underline underline-offset-2"
-                    >
-                      {contactEmail}
-                    </a>
-                  </p>
-                ) : (
-                  <p>
-                    <span
-                      aria-hidden="true"
-                      className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
-                    >
-                      ERR&gt;
-                    </span>
-                    Sorry, your message couldn&apos;t be sent. Please try again, or email me
-                    directly at{" "}
-                    <a
-                      href={`mailto:${contactEmail}`}
-                      className="font-medium text-[var(--neon)] underline underline-offset-2"
-                    >
-                      {contactEmail}
-                    </a>
-                  </p>
-                )}
-                {process.env.NODE_ENV === "development" && state.errorKind === "disabled" ? (
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">
-                    Dev note: the contact API is not configured (check .env.local).
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-        </div>
-
-        <TurnstileWidget ref={turnstileRef} fallbackEmail={contactEmail} />
-
-        <div className="relative overflow-hidden rounded-xl">
-          <NeonButton
-            type="submit"
-            variant="primary"
-            size="lg"
-            loading={state.status === "verifying" || state.status === "submitting"}
-            disabled={state.status === "rate_limited"}
-            iconRight={
-              state.status === "verifying" || state.status === "submitting" ? undefined : (
-                <Send className="h-4 w-4" />
-              )
-            }
-            className="w-full"
+        {state.status === "rate_limited" ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-[var(--danger)]/50 bg-[var(--danger-soft)] p-3 text-sm text-[var(--text)]"
           >
-            {state.status === "verifying"
-              ? "Verifying…"
-              : state.status === "submitting"
-                ? "Sending…"
-                : "Send Message"}
-          </NeonButton>
-          {state.status === "verifying" || state.status === "submitting" ? (
-            <span aria-hidden="true" className="contact-submit-sweep pointer-events-none" />
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]"
+              aria-hidden="true"
+            />
+            <p>
+              <span
+                aria-hidden="true"
+                className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
+              >
+                ERR&gt;
+              </span>
+              You&apos;ve sent a few messages already. Please try again in{" "}
+              <span className="font-mono font-semibold text-[var(--neon)] tabular-nums">
+                {formatCountdown(state.retryRemaining)}
+              </span>
+              .
+            </p>
+          </div>
+        ) : state.status === "error" ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-[var(--danger)]/50 bg-[var(--danger-soft)] p-3 text-sm text-[var(--text)]"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]"
+              aria-hidden="true"
+            />
+            <div>
+              {state.errorKind === "captcha" ? (
+                <p>
+                  <span
+                    aria-hidden="true"
+                    className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
+                  >
+                    ERR&gt;
+                  </span>
+                  We couldn&apos;t verify you&apos;re human. Please try again, or email me directly
+                  at{" "}
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="font-medium text-[var(--neon)] underline underline-offset-2"
+                  >
+                    {contactEmail}
+                  </a>
+                </p>
+              ) : (
+                <p>
+                  <span
+                    aria-hidden="true"
+                    className="font-mono-tech mr-1.5 text-xs text-[var(--danger)]"
+                  >
+                    ERR&gt;
+                  </span>
+                  Sorry, your message couldn&apos;t be sent. Please try again, or email me directly
+                  at{" "}
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="font-medium text-[var(--neon)] underline underline-offset-2"
+                  >
+                    {contactEmail}
+                  </a>
+                </p>
+              )}
+              {process.env.NODE_ENV === "development" && state.errorKind === "disabled" ? (
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Dev note: the contact API is not configured (check .env.local).
+                </p>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        <div
+          data-has-turnstile={isTurnstileEnabled ? "true" : "false"}
+          className="contact-submit-row flex flex-col gap-3"
+        >
+          {isTurnstileEnabled ? (
+            <div className="contact-turnstile-slot min-w-0">
+              <TurnstileWidget ref={turnstileRef} fallbackEmail={contactEmail} />
+            </div>
           ) : null}
+
+          <div className="contact-submit-wrap relative overflow-hidden rounded-xl">
+            <NeonButton
+              type="submit"
+              variant="primary"
+              size="lg"
+              loading={state.status === "verifying" || state.status === "submitting"}
+              disabled={state.status === "rate_limited"}
+              iconRight={
+                state.status === "verifying" || state.status === "submitting" ? undefined : (
+                  <Send className="h-4 w-4" />
+                )
+              }
+              className={cn("w-full", isTurnstileEnabled && "contact-submit-btn")}
+            >
+              {state.status === "verifying"
+                ? "Verifying…"
+                : state.status === "submitting"
+                  ? "Sending…"
+                  : "Send Message"}
+            </NeonButton>
+            {state.status === "verifying" || state.status === "submitting" ? (
+              <span aria-hidden="true" className="contact-submit-sweep pointer-events-none" />
+            ) : null}
+          </div>
         </div>
       </div>
     </form>
   );
 
   const successView = (
-    <div className="flex min-h-[38rem] flex-col items-center justify-center gap-4 py-8 text-center sm:min-h-[46rem]">
+    <div
+      style={{ minHeight: "var(--form-h, auto)" }}
+      className="flex flex-col items-center justify-center gap-4 py-6 text-center"
+    >
       <div className="relative flex h-24 w-24 items-center justify-center">
         <span
           aria-hidden="true"
@@ -809,33 +894,39 @@ export function ContactForm({
     </div>
   );
 
-  if (reducedMotion) {
-    return state.status === "success" ? successView : formView;
-  }
-
   return (
-    <AnimatePresence mode="wait">
-      {state.status === "success" ? (
-        <motion.div
-          key="contact-success"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-        >
-          {successView}
-        </motion.div>
+    <div ref={wrapperRef} className="contact-form-shell">
+      {reducedMotion ? (
+        state.status === "success" ? (
+          successView
+        ) : (
+          formView
+        )
       ) : (
-        <motion.div
-          key="contact-form"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-        >
-          {formView}
-        </motion.div>
+        <AnimatePresence mode="wait">
+          {state.status === "success" ? (
+            <motion.div
+              key="contact-success"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              {successView}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="contact-form"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              {formView}
+            </motion.div>
+          )}
+        </AnimatePresence>
       )}
-    </AnimatePresence>
+    </div>
   );
 }

@@ -86,15 +86,20 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
   );
 
   const factsGrid = (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3.5">
       {facts.map((fact) => (
-        <div key={fact.id} className="glass flex items-start gap-3 p-3.5">
+        <div
+          key={fact.id}
+          className="glass hud-corners flex items-start gap-3.5 p-4 transition-colors hover:border-[var(--border-strong)]"
+        >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--neon-soft)] text-[var(--neon)] shadow-[var(--glow-sm)]">
             {renderFactIcon(fact.icon)}
           </div>
           <div className="min-w-0">
-            <p className="text-xs text-[var(--text-muted)]">{fact.label}</p>
-            <p className="mt-0.5 text-sm font-medium text-[var(--text)]">{fact.value}</p>
+            <p className="font-mono-tech text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
+              {fact.label}
+            </p>
+            <p className="mt-1 text-sm font-medium text-[var(--text)]">{fact.value}</p>
           </div>
         </div>
       ))}
@@ -126,34 +131,39 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
 
   if (reducedMotion) {
     return (
-      <div className="flex flex-col gap-6">
-        {bioBlock}
-        {factsGrid}
-        {buttonsRow}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <div className="flex flex-col gap-6 lg:col-span-7">
+          {bioBlock}
+          {buttonsRow}
+        </div>
+        <div className="lg:col-span-5">{factsGrid}</div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {bioBlock}
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+      <div className="flex flex-col gap-6 lg:col-span-7">
+        {bioBlock}
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45, delay: 0.24, ease: "easeOut" }}
+        >
+          {buttonsRow}
+        </motion.div>
+      </div>
 
       <motion.div
+        className="lg:col-span-5"
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.45, delay: 0.16, ease: "easeOut" }}
       >
         {factsGrid}
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.45, delay: 0.24, ease: "easeOut" }}
-      >
-        {buttonsRow}
       </motion.div>
     </div>
   );

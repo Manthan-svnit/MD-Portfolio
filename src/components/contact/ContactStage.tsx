@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import { ContactForm } from "@/components/ui/ContactForm";
 import type { ContactChannel, ContactFormStatus, ContactSceneConfig, ContactTopic } from "@/types";
-import { BootLines } from "./BootLines";
 import { OpenChannelScene } from "./OpenChannelScene";
 import { SignalInfoPanel } from "./SignalInfoPanel";
 import { TransmitConsole } from "./TransmitConsole";
@@ -13,8 +12,6 @@ export interface ContactStageProps {
   sceneConfig: ContactSceneConfig;
   topics: readonly ContactTopic[];
   email: string;
-  phone: string;
-  showPhone: boolean;
   location: string;
 }
 
@@ -27,8 +24,6 @@ export function ContactStage({
   sceneConfig,
   topics,
   email,
-  phone,
-  showPhone,
   location,
 }: ContactStageProps) {
   const [status, setStatus] = useState<ContactFormStatus>("idle");
@@ -43,7 +38,7 @@ export function ContactStage({
   }, []);
 
   return (
-    <div className="relative mt-8 sm:mt-12">
+    <div className="relative mt-6 sm:mt-8">
       {/* Subtle radial-masked grid backdrop behind the whole stage */}
       <div
         aria-hidden="true"
@@ -52,9 +47,18 @@ export function ContactStage({
 
       {/* Outer HUD corner brackets */}
       <div className="contact-stage-brackets relative rounded-[var(--radius-card)] p-2 sm:p-4 lg:p-5">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-          {/* Left Column (5/12): Beacon -> Boot Lines (lg+) -> Signal Info Panel */}
-          <div className="flex flex-col items-center gap-6 lg:sticky lg:top-24 lg:col-span-5 lg:items-stretch">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-10">
+          {/* Left Column (5/12): Signal Info Panel above sticky Open Channel Beacon */}
+          <div className="contact-left-sticky flex flex-col items-center gap-4 lg:col-span-5 lg:items-stretch">
+            <div className="w-full">
+              <SignalInfoPanel
+                location={location}
+                timezone={sceneConfig.timezone}
+                timezoneLabel={sceneConfig.timezoneLabel}
+                email={email}
+              />
+            </div>
+
             <OpenChannelScene
               channels={channels}
               sceneConfig={sceneConfig}
@@ -62,19 +66,6 @@ export function ContactStage({
               status={status}
               strength={strength}
             />
-
-            <BootLines statusLabel={sceneConfig.statusLabel} className="hidden lg:block" />
-
-            <div className="w-full">
-              <SignalInfoPanel
-                location={location}
-                timezone={sceneConfig.timezone}
-                timezoneLabel={sceneConfig.timezoneLabel}
-                email={email}
-                phone={phone}
-                showPhone={showPhone}
-              />
-            </div>
           </div>
 
           {/* Right Column (7/12): Transmit Console wrapping ContactForm */}

@@ -19,9 +19,7 @@ function getNodeAngles(count: number): number[] {
   if (count <= 1) return [0];
   if (count === 2) return [42, 222];
   if (count === 3) return [24, 150, 276];
-  if (count === 4) return [20, 118, 205, 296];
-  // 5 channels staggered in vertical Y as well as X so adjacent chips never touch at 1024px.
-  return [15, 86, 152, 242, 304];
+  return [20, 118, 205, 296];
 }
 
 function getLabelPlacementClass(angleDeg: number): string {
@@ -149,7 +147,7 @@ export const OpenChannelScene = memo(function OpenChannelScene({
       data-status={status}
       data-strength={strength}
       data-visible={isVisible ? "true" : "false"}
-      className="open-channel-scene relative flex w-full flex-col items-center lg:aspect-square lg:max-w-[480px]"
+      className="open-channel-scene relative flex w-full flex-col items-center"
     >
       {/* Decorative beacon composition (100% hidden from screen readers) */}
       <div
@@ -211,14 +209,14 @@ export const OpenChannelScene = memo(function OpenChannelScene({
       {/* Real Accessible Channel Links: compact grid below <lg; orbital nodes on ring at lg+ */}
       <nav
         aria-label="Contact channels"
-        className="mt-5 w-full lg:pointer-events-none lg:absolute lg:inset-0 lg:mt-0"
+        className="mt-4 w-full lg:pointer-events-none lg:absolute lg:inset-0 lg:mt-0"
       >
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:block lg:h-full lg:w-full">
           {channels.map((ch, idx) => {
             const angle = angles[idx] ?? 0;
             const ariaLabel = ch.external
-              ? `${ch.label}${ch.handle ? `: ${ch.handle}` : ""} (opens in a new tab)`
-              : `${ch.label}${ch.handle ? `: ${ch.handle}` : ""}`;
+              ? `${ch.label}${ch.handle ? ` ${ch.handle}` : ""} (opens in a new tab)`
+              : `${ch.label}${ch.handle ? ` ${ch.handle}` : ""}`;
             const labelPosClass = getLabelPlacementClass(angle);
             const itemStyle = {
               "--node-angle": `${angle}deg`,
@@ -261,9 +259,12 @@ export const OpenChannelScene = memo(function OpenChannelScene({
                       {ch.label}
                     </span>
                     {ch.handle ? (
-                      <span className="font-mono-tech block max-w-[140px] truncate text-[11px] text-[var(--text-muted)] lg:max-w-[132px]">
-                        {ch.handle}
-                      </span>
+                      <>
+                        {" "}
+                        <span className="contact-channel-handle font-mono-tech block max-w-[140px] truncate text-[11px] text-[var(--text-muted)] lg:max-w-[132px]">
+                          {ch.handle}
+                        </span>
+                      </>
                     ) : null}
                   </span>
                 </a>
