@@ -62,6 +62,15 @@ export interface ResolvedHeroDomain {
   href: string | null;
 }
 
+export type QuickFactIcon = "graduation" | "map" | "research" | "collab";
+
+export interface QuickFact {
+  id: string;
+  icon: QuickFactIcon;
+  label: string;
+  value: string;
+}
+
 export interface SiteConfig {
   name: string;
   initials: string;
@@ -73,6 +82,7 @@ export interface SiteConfig {
   resumePath: string;
   navLinks: NavLink[];
   aboutBio: BioParagraph[];
+  aboutFacts: QuickFact[];
 }
 
 export type ProjectCategory = "AI" | "Web" | "Mobile";

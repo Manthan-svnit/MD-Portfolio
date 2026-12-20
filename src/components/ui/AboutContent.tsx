@@ -1,20 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, FolderGit2, GraduationCap, Mail, MapPin, Target } from "lucide-react";
+import { ArrowRight, FlaskConical, GraduationCap, Handshake, Mail, MapPin } from "lucide-react";
 import { NeonButton } from "@/components/ui/NeonButton";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { scrollToSection } from "@/lib/scroll";
-import type { BioParagraph } from "@/types";
+import type { BioParagraph, QuickFact, QuickFactIcon } from "@/types";
 
-export type QuickFactIcon = "graduation" | "map" | "folder" | "target";
-
-export interface QuickFact {
-  id: string;
-  icon: QuickFactIcon;
-  label: string;
-  value: string;
-}
+export type { QuickFact, QuickFactIcon };
 
 export interface AboutContentProps {
   bio: BioParagraph[];
@@ -27,10 +20,10 @@ function renderFactIcon(icon: QuickFactIcon) {
       return <GraduationCap className="h-4 w-4" aria-hidden="true" />;
     case "map":
       return <MapPin className="h-4 w-4" aria-hidden="true" />;
-    case "folder":
-      return <FolderGit2 className="h-4 w-4" aria-hidden="true" />;
-    case "target":
-      return <Target className="h-4 w-4" aria-hidden="true" />;
+    case "research":
+      return <FlaskConical className="h-4 w-4" aria-hidden="true" />;
+    case "collab":
+      return <Handshake className="h-4 w-4" aria-hidden="true" />;
   }
 }
 
@@ -96,10 +89,12 @@ export function AboutContent({ bio, facts }: AboutContentProps) {
             {renderFactIcon(fact.icon)}
           </div>
           <div className="min-w-0">
-            <p className="font-mono-tech text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
+            <p className="font-mono-tech text-[11px] tracking-wider text-[var(--text-muted)] uppercase forced-colors:text-[CanvasText]">
               {fact.label}
             </p>
-            <p className="mt-1 text-sm font-medium text-[var(--text)]">{fact.value}</p>
+            <p className="mt-1 text-sm font-medium text-[var(--text)] forced-colors:text-[CanvasText]">
+              {fact.value}
+            </p>
           </div>
         </div>
       ))}

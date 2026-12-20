@@ -13,13 +13,15 @@ import type {
   SiteConfig,
 } from "@/types";
 
+const LOCATION = "Surat, Gujarat, India";
+
 export const siteConfig: SiteConfig = {
   name: "Manthan Dhangar",
   initials: "MD",
   tagline: "AI & Full-Stack Developer",
   introLine: "Hello! I'm",
   email: "manthanmd21@gmail.com",
-  location: "Surat, Gujarat, India",
+  location: LOCATION,
   socials: [
     {
       label: "LinkedIn",
@@ -43,24 +45,45 @@ export const siteConfig: SiteConfig = {
     [
       "I'm a ",
       { highlight: "B.Tech + M.Tech student in Artificial Intelligence" },
-      " at the National Institute of Technology, Surat. I enjoy turning AI ideas into complete products: the retrieval and language-model pipeline behind the scenes, and a fast, polished interface in front of it.",
+      " at the National Institute of Technology, Surat, and a full-stack developer. I like building robust, scalable software, from intuitive web and mobile applications to the applied AI that powers them.",
     ],
     [
-      "My projects range from a ",
-      { highlight: "retrieval-augmented generation (RAG)" },
-      " document assistant built with FastAPI, LlamaIndex, FAISS and Groq, to full-stack platforms in ",
-      { highlight: "Next.js, React, Node.js and Firebase" },
-      " with payments and admin dashboards, and a cross-platform ",
-      { highlight: "Flutter" },
-      " app that categorises bank transactions automatically. I work across Python, C/C++, JavaScript, SQL and Dart, and use Git, GitHub, Vercel and Render to ship them.",
+      "My research interests are in ",
+      { highlight: "deep learning" },
+      ", including ",
+      { highlight: "modality bias" },
+      ", and in using AI to tackle ",
+      { highlight: "healthcare" },
+      " problems. I'm always keen to learn, and ",
+      { highlight: "open to collaborating" },
+      " on research and projects in these areas.",
     ],
-    [
-      "Outside coursework, I secured ",
-      { highlight: "3rd prize" },
-      " at a hackathon with ChatPDF, have competed in several others, and sharpen my problem-solving on Codeforces and LeetCode (",
-      { highlight: "100+ problems solved" },
-      "). I also contribute to the developer community at NIT Surat through GDG, ACM and CEV, from technical work to organising events and bootcamps.",
-    ],
+  ],
+  aboutFacts: [
+    {
+      id: "education",
+      icon: "graduation",
+      label: "Education",
+      value: "B.Tech + M.Tech in Artificial Intelligence, NIT Surat",
+    },
+    {
+      id: "location",
+      icon: "map",
+      label: "Location",
+      value: LOCATION,
+    },
+    {
+      id: "research",
+      icon: "research",
+      label: "Research interests",
+      value: "Deep Learning, Modality Bias, Healthcare AI",
+    },
+    {
+      id: "open-to",
+      icon: "collab",
+      label: "Open to",
+      value: "Research collaboration",
+    },
   ],
 };
 
